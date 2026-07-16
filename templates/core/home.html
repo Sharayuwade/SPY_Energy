@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+{% block title %}SPY ENERGY - Solar Panel Installation & Government Subsidy Management{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="py-5 page-header text-center text-lg-start">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="badge bg-success-subtle text-success mb-3 px-3 py-2 fs-6 rounded-pill"><i class="fa-solid fa-bolt"></i> Solarizing India's Future</span>
+                <h1 class="display-4 fw-bold text-dark mb-4">Go Solar, Reduce Electricity Bills & Claim Subsidies!</h1>
+                <p class="lead mb-4 text-muted">Determine your solar panel requirement using our solar capacity calculator, apply for installation, receive instant updates, and claim up to 40% government subsidy under PM Surya Ghar.</p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                    <a href="{% url 'calculator' %}" class="btn btn-primary-spy btn-lg"><i class="fa-solid fa-calculator me-2"></i> Solar Calculator</a>
+                    <a href="{% url 'register' %}" class="btn btn-outline-spy btn-lg"><i class="fa-solid fa-calendar-check me-2"></i> Book Installation</a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <!-- SVG / Graphic instead of a placeholder image -->
+                <div class="p-4 bg-white rounded-5 shadow-lg border border-success-subtle" style="max-width: 500px; margin: 0 auto;">
+                    <i class="fa-solid fa-solar-panel text-success display-1 mb-3 animate-bounce"></i>
+                    <h3 class="fw-bold">Renewable & Reliable</h3>
+                    <p class="text-muted">Direct digital connectivity between customers, installation engineers, and government scheme verification.</p>
+                    <div class="row text-center mt-4 g-2">
+                        <div class="col-4 border-end">
+                            <div class="h4 fw-bold text-success">40%</div>
+                            <div class="text-muted small">Max Subsidy</div>
+                        </div>
+                        <div class="col-4 border-end">
+                            <div class="h4 fw-bold text-success">4+</div>
+                            <div class="text-muted small">Systems</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="h4 fw-bold text-success">0%</div>
+                            <div class="text-muted small">Paperwork</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Service Categories -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center max-width-600 mx-auto mb-5">
+            <h2 class="fw-bold text-dark">Solar System Services</h2>
+            <p class="text-muted">Explore our curated solar systems customized to meet residential, commercial, or agricultural needs.</p>
+        </div>
+
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-lg-3 col-md-6">
+                <div class="card card-spy h-100 text-center p-4">
+                    <div class="mx-auto mb-3 bg-success-subtle text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                        {% if category.name == 'On Grid' %}
+                            <i class="fa-solid fa-network-wired fs-2"></i>
+                        {% elif category.name == 'Off Grid' %}
+                            <i class="fa-solid fa-battery-three-quarters fs-2"></i>
+                        {% elif category.name == 'Hybrid' %}
+                            <i class="fa-solid fa-arrows-spin fs-2"></i>
+                        {% else %}
+                            <i class="fa-solid fa-faucet-drip fs-2"></i>
+                        {% endif %}
+                    </div>
+                    <h4 class="fw-bold card-title text-dark">{{ category.name }}</h4>
+                    <p class="text-muted small card-text mb-4">{{ category.description|truncatewords:15 }}</p>
+                    <a href="{% url 'services' %}" class="btn btn-sm btn-outline-spy mt-auto">Learn More</a>
+                </div>
+            </div>
+            {% empty %}
+            <!-- Seed Default Categories Showcase -->
+            <div class="col-lg-3 col-md-6">
+                <div class="card card-spy h-100 text-center p-4">
+                    <div class="mx-auto mb-3 bg-success-subtle text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                        <i class="fa-solid fa-network-wired fs-2"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark">On Grid Systems</h4>
+                    <p class="text-muted small mb-4">Grid-tied solar systems that save on bills and feed surplus energy back to the government grid.</p>
+                    <a href="{% url 'services' %}" class="btn btn-sm btn-outline-spy mt-auto">Learn More</a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card card-spy h-100 text-center p-4">
+                    <div class="mx-auto mb-3 bg-success-subtle text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                        <i class="fa-solid fa-battery-three-quarters fs-2"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark">Off Grid Systems</h4>
+                    <p class="text-muted small mb-4">Battery backed solar installations that provide absolute power independence without any grid connection.</p>
+                    <a href="{% url 'services' %}" class="btn btn-sm btn-outline-spy mt-auto">Learn More</a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card card-spy h-100 text-center p-4">
+                    <div class="mx-auto mb-3 bg-success-subtle text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                        <i class="fa-solid fa-arrows-spin fs-2"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark">Hybrid Systems</h4>
+                    <p class="text-muted small mb-4">The best of both worlds: connected to grid with battery backup to supply electricity during blackouts.</p>
+                    <a href="{% url 'services' %}" class="btn btn-sm btn-outline-spy mt-auto">Learn More</a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card card-spy h-100 text-center p-4">
+                    <div class="mx-auto mb-3 bg-success-subtle text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                        <i class="fa-solid fa-faucet-drip fs-2"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark">Solar Pumps</h4>
+                    <p class="text-muted small mb-4">DC/AC solar-powered agricultural pumps designed specifically for farmers to irrigate lands efficiently.</p>
+                    <a href="{% url 'services' %}" class="btn btn-sm btn-outline-spy mt-auto">Learn More</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Calculator & Subsidy Callout -->
+<section class="py-5 bg-light border-top border-bottom">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-5">
+                <div class="p-4 bg-success text-white rounded-4 shadow">
+                    <h3><i class="fa-solid fa-calculator me-2"></i> Try Our Solar Calculator</h3>
+                    <p>Calculate your estimated installation cost, monthly electricity savings, and government subsidy instantly in a single click!</p>
+                    <hr class="border-light my-3">
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-4">
+                        <li><i class="fa-solid fa-check me-2"></i> Estimate capacity requirements</li>
+                        <li><i class="fa-solid fa-check me-2"></i> Calculate PM Surya Ghar subsidy</li>
+                        <li><i class="fa-solid fa-check me-2"></i> Payback period calculator</li>
+                    </ul>
+                    <a href="{% url 'calculator' %}" class="btn btn-light text-success fw-bold w-100"><i class="fa-solid fa-play me-1"></i> Start Calculation</a>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <h2 class="fw-bold mb-4">Latest Government Subsidy Updates</h2>
+                <div class="d-flex flex-column gap-3">
+                    {% for subsidy in subsidies %}
+                        <div class="bg-white p-3 rounded shadow-sm border border-success-subtle d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="fw-bold mb-1">{{ subsidy.scheme_name }}</h5>
+                                <p class="text-muted small mb-0"><i class="fa-solid fa-map-location-dot me-1"></i> {{ subsidy.state }} | Updated: {{ subsidy.last_updated|date }}</p>
+                            </div>
+                            <span class="badge bg-success fs-6 py-2 px-3">{{ subsidy.percentage|floatformat:0 }}% Off</span>
+                        </div>
+                    {% empty %}
+                        <div class="bg-white p-3 rounded shadow-sm border border-success-subtle d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="fw-bold mb-1">PM Surya Ghar: Muft Bijli Yojana</h5>
+                                <p class="text-muted small mb-0"><i class="fa-solid fa-map-location-dot me-1"></i> National (All India) | Updated: July 2026</p>
+                            </div>
+                            <span class="badge bg-success fs-6 py-2 px-3">40% Off</span>
+                        </div>
+                        <div class="bg-white p-3 rounded shadow-sm border border-success-subtle d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="fw-bold mb-1">MNRE Solar Rooftop Subsidy Phase-II</h5>
+                                <p class="text-muted small mb-0"><i class="fa-solid fa-map-location-dot me-1"></i> National | Updated: July 2026</p>
+                            </div>
+                            <span class="badge bg-success fs-6 py-2 px-3">30% Off</span>
+                        </div>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'subsidies' %}" class="btn btn-link text-success fw-bold mt-3 p-0 text-decoration-none">View All Subsidies <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Projects Showcase -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center max-width-600 mx-auto mb-5">
+            <h2 class="fw-bold text-dark">Completed Solar Installations</h2>
+            <p class="text-muted">Take a look at some of our premium residential, commercial, and agricultural projects installed across India.</p>
+        </div>
+
+        <div class="row g-4">
+            {% for project in projects %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="card card-spy h-100">
+                        {% if project.image %}
+                            <img src="{{ project.image.url }}" class="card-img-top" alt="{{ project.title }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-success-subtle text-success d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="fa-solid fa-solar-panel display-4"></i>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="fw-bold text-dark">{{ project.title }}</h5>
+                            <p class="text-muted small mb-2"><i class="fa-solid fa-location-dot text-success me-1"></i> {{ project.location }}</p>
+                            <p class="card-text text-muted small">{{ project.description|truncatewords:15 }}</p>
+                            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                                <span class="badge bg-success-subtle text-success">{{ project.capacity_kw }} kW System</span>
+                                <span class="badge bg-success">{{ project.get_status_display }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="card card-spy h-100">
+                        <div class="bg-success-subtle text-success d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fa-solid fa-solar-panel display-4"></i>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="fw-bold text-dark">Sharma Residency Rooftop</h5>
+                            <p class="text-muted small mb-2"><i class="fa-solid fa-location-dot text-success me-1"></i> Jaipur, Rajasthan</p>
+                            <p class="card-text text-muted small">5kW On Grid Solar Installation helping Sharma family save over 80% on their monthly bills.</p>
+                            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                                <span class="badge bg-success-subtle text-success">5 kW System</span>
+                                <span class="badge bg-success">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card card-spy h-100">
+                        <div class="bg-success-subtle text-success d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fa-solid fa-solar-panel display-4"></i>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="fw-bold text-dark">Apex Cold Storage</h5>
+                            <p class="text-muted small mb-2"><i class="fa-solid fa-location-dot text-success me-1"></i> Ahmedabad, Gujarat</p>
+                            <p class="card-text text-muted small">50kW Industrial Hybrid Solar System with lithium battery integration for absolute zero failure rate.</p>
+                            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                                <span class="badge bg-success-subtle text-success">50 kW System</span>
+                                <span class="badge bg-success">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card card-spy h-100">
+                        <div class="bg-success-subtle text-success d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fa-solid fa-solar-panel display-4"></i>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="fw-bold text-dark">Patel Agricultural Pump</h5>
+                            <p class="text-muted small mb-2"><i class="fa-solid fa-location-dot text-success me-1"></i> Mehsana, Gujarat</p>
+                            <p class="card-text text-muted small">7.5 HP Solar Pump system supporting year-round green irrigation without grid dependency.</p>
+                            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                                <span class="badge bg-success-subtle text-success">7.5 HP System</span>
+                                <span class="badge bg-success">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

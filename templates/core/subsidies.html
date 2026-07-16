@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Government Subsidies - SPY ENERGY{% endblock %}
+
+{% block content %}
+<section class="py-5 page-header text-center">
+    <div class="container">
+        <h1 class="display-5 fw-bold text-dark mb-3">Government Solar Subsidies</h1>
+        <p class="lead text-muted max-width-600 mx-auto">Explore central and state subsidy programs in India to make your solar setup extremely affordable.</p>
+    </div>
+</section>
+
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                {% for subsidy in subsidies %}
+                    <div class="card card-spy p-4 mb-4 border border-success-subtle">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                            <h3 class="fw-bold text-dark mb-0">{{ subsidy.scheme_name }}</h3>
+                            <span class="badge bg-success fs-5 py-2 px-3">{{ subsidy.percentage|floatformat:0 }}% Subsidy</span>
+                        </div>
+                        <p class="text-muted"><i class="fa-solid fa-map-location-dot text-success me-1"></i> Applicable State: <strong>{{ subsidy.state }}</strong> | Last Updated: {{ subsidy.last_updated|date }}</p>
+                        
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-success"><i class="fa-solid fa-circle-question"></i> Eligibility Criteria:</h6>
+                                <p class="small text-muted">{{ subsidy.eligibility|linebreaksbr }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-success"><i class="fa-solid fa-file-invoice"></i> Documents Required:</h6>
+                                <p class="small text-muted">{{ subsidy.documents_required|linebreaksbr }}</p>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <!-- Seed default/national info if database empty -->
+                    <div class="card card-spy p-4 mb-4 border border-success-subtle">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                            <h3 class="fw-bold text-dark mb-0">PM Surya Ghar: Muft Bijli Yojana</h3>
+                            <span class="badge bg-success fs-5 py-2 px-3">40% Subsidy</span>
+                        </div>
+                        <p class="text-muted"><i class="fa-solid fa-map-location-dot text-success me-1"></i> Applicable State: <strong>National (All India)</strong> | Last Updated: July 2026</p>
+                        
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-success"><i class="fa-solid fa-circle-question"></i> Eligibility Criteria:</h6>
+                                <p class="small text-muted">- Resident individual homeowner.<br>- Rooftop space with clear ownership.<br>- Connected load capacity matching requirements.<br>- Discom meter connection availability.</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-success"><i class="fa-solid fa-file-invoice"></i> Documents Required:</h6>
+                                <p class="small text-muted">- Proof of Identity (Aadhaar/PAN)<br>- Proof of Address (Electricity Bill)<br>- Rooftop site photos<br>- Bank Account details for subsidy deposit</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card card-spy p-4 mb-4 border border-success-subtle">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                            <h3 class="fw-bold text-dark mb-0">MNRE Rooftop Subsidy Phase-II</h3>
+                            <span class="badge bg-success fs-5 py-2 px-3">30% Subsidy</span>
+                        </div>
+                        <p class="text-muted"><i class="fa-solid fa-map-location-dot text-success me-1"></i> Applicable State: <strong>National (All India)</strong> | Last Updated: July 2026</p>
+                        
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-success"><i class="fa-solid fa-circle-question"></i> Eligibility Criteria:</h6>
+                                <p class="small text-muted">- Group Housing Societies (GHS)<br>- Residential Welfare Associations (RWA)<br>- Installation of solar plant up to 500 kW capacity.</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-success"><i class="fa-solid fa-file-invoice"></i> Documents Required:</h6>
+                                <p class="small text-muted">- Registration document of society/RWA<br>- Electricity bill of common connections<br>- PAN card of society<br>- Authorized representative details</p>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="p-4 bg-light rounded-4 border">
+                    <h5 class="fw-bold mb-3 text-dark">How to Apply for Subsidy?</h5>
+                    <p class="small text-muted">Claiming solar subsidies under the PM Surya Ghar scheme is fully integrated into Spy Energy:</p>
+                    <ol class="small text-muted ps-3 d-flex flex-column gap-2">
+                        <li>Register an account on Spy Energy.</li>
+                        <li>Use the Solar Calculator to determine the size of system needed.</li>
+                        <li>Submit your installation booking request with address details.</li>
+                        <li>Our assigned engineers will perform a site inspection and assist with the paperwork submission.</li>
+                        <li>Once verified and installed, the subsidy amount is directly deposited into your bank account.</li>
+                    </ol>
+                    <a href="{% url 'register' %}" class="btn btn-sm btn-primary-spy w-100 mt-3"><i class="fa-solid fa-arrow-pointer-check me-2"></i> Register Account Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

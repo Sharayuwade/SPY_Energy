@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% block title %}Solar Capacity & Subsidy Calculator - SPY ENERGY{% endblock %}
+
+{% block content %}
+<section class="py-5 page-header text-center">
+    <div class="container">
+        <h1 class="display-5 fw-bold text-dark mb-3">Solar Savings Calculator</h1>
+        <p class="lead text-muted max-width-600 mx-auto">Input your monthly electricity bill to calculate the recommended solar panel capacity, installation costs, available subsidies, and annual savings.</p>
+    </div>
+</section>
+
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row g-5">
+            <!-- Calculator Input -->
+            <div class="col-lg-5">
+                <div class="p-4 bg-light rounded-4 border border-success-subtle shadow-sm">
+                    <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-sliders text-success"></i> Input parameters</h4>
+                    
+                    <form id="solarCalcForm">
+                        <div class="mb-3">
+                            <label for="billAmount" class="form-label fw-semibold">Average Monthly Electricity Bill (Rs)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">Rs.</span>
+                                <input type="number" id="billAmount" class="form-control" placeholder="e.g. 3500" value="4000" min="500" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="consumerType" class="form-label fw-semibold">Connection Category</label>
+                            <select id="consumerType" class="form-select">
+                                <option value="residential" selected>Residential (Eligible for Max Subsidy)</option>
+                                <option value="commercial">Commercial / Industrial</option>
+                                <option value="agricultural">Agricultural (Solar Pump)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="roofArea" class="form-label fw-semibold">Available Rooftop Area (Sq. Ft.)</label>
+                            <div class="input-group">
+                                <input type="number" id="roofArea" class="form-control" placeholder="e.g. 300" value="400" min="50">
+                                <span class="input-group-text">Sq. Ft.</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary-spy w-100 py-2"><i class="fa-solid fa-calculator me-2"></i> Calculate Savings</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Calculator Output -->
+            <div class="col-lg-7">
+                <div id="resultsCard" class="card card-spy p-4 border border-success-subtle h-100" style="display: none;">
+                    <h4 class="fw-bold text-success mb-4"><i class="fa-solid fa-square-poll-horizontal"></i> Your Solar Estimates</h4>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="bg-success-subtle p-3 rounded text-center">
+                                <div class="text-muted small fw-bold">RECOMMENDED CAPACITY</div>
+                                <div class="h2 fw-bold text-success mt-1" id="resCapacity">3.0 kW</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="bg-primary-light p-3 rounded text-center">
+                                <div class="text-muted small fw-bold">ESTIMATED ANNUAL SAVINGS</div>
+                                <div class="h2 fw-bold text-success mt-1" id="resSavings">Rs. 48,000</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <table class="table table-striped align-middle">
+                        <tbody>
+                            <tr>
+                                <td>Monthly Power Consumption</td>
+                                <td class="text-end fw-bold" id="resConsumption">400 kWh (Units)</td>
+                            </tr>
+                            <tr>
+                                <td>Rooftop Area Required</td>
+                                <td class="text-end fw-bold" id="resArea">300 Sq. Ft.</td>
+                            </tr>
+                            <tr>
+                                <td>Total Installation Cost</td>
+                                <td class="text-end fw-bold text-dark" id="resTotalCost">Rs. 1,95,000</td>
+                            </tr>
+                            <tr class="table-success">
+                                <td class="text-success fw-bold">Estimated Gov Subsidy (PM Surya Ghar)</td>
+                                <td class="text-end fw-bold text-success" id="resSubsidy">- Rs. 78,000</td>
+                            </tr>
+                            <tr class="fw-bold border-top border-dark">
+                                <td>Net Investable Cost</td>
+                                <td class="text-end text-success h5 mb-0" id="resNetCost">Rs. 1,17,000</td>
+                            </tr>
+                            <tr>
+                                <td>Payback Period</td>
+                                <td class="text-end fw-bold text-warning" id="resPayback">2.4 Years</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="alert alert-success-subtle border-success mt-3 small">
+                        <i class="fa-solid fa-circle-info me-2 text-success"></i>
+                        The estimates above are simulated based on average solar generation rates in India (1 kW solar panels yield ~4 kWh per day). Subsidies are calculated according to the PM Surya Ghar scheme guidelines.
+                    </div>
+
+                    <div class="mt-4 text-center">
+                        <a href="{% url 'register' %}" class="btn btn-primary-spy w-100 py-2"><i class="fa-solid fa-calendar-check me-2"></i> Book Site Visit & Verification</a>
+                    </div>
+                </div>
+
+                <!-- Call to action before calculation -->
+                <div id="calculatorCta" class="d-flex flex-column align-items-center justify-content-center border rounded-4 bg-light p-5 h-100 text-center text-muted">
+                    <i class="fa-solid fa-solar-panel text-success display-2 mb-3"></i>
+                    <h3>Compute Your Solar Savings Potential</h3>
+                    <p class="max-width-400">Fill out the variables on the left panel and click 'Calculate' to see what solar power system size fits your bill and how much you can save.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById("solarCalcForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        
+        const bill = parseFloat(document.getElementById("billAmount").value);
+        const consumerType = document.getElementById("consumerType").value;
+        const area = parseFloat(document.getElementById("roofArea").value) || 0;
+        
+        // --- SOLAR MATH FORMULAS ---
+        // 1. Get units consumed per month (average Rs. 8/unit in India)
+        const unitRate = 8.0;
+        const monthlyConsumption = bill / unitRate;
+        
+        // 2. Recommend Capacity: A solar panel system in India produces approx 120 units per kW per month
+        let recommendedCapacity = monthlyConsumption / 120;
+        recommendedCapacity = Math.round(recommendedCapacity * 10) / 10; // Round to 1 decimal place
+        if (recommendedCapacity < 1.0) recommendedCapacity = 1.0;
+        
+        // 3. Area check: 1 kW panel requires approx 100 sq ft
+        const areaRequired = recommendedCapacity * 100;
+        
+        // 4. Installation Cost: Approx Rs. 65,000 per kW in India
+        const totalCost = recommendedCapacity * 65000;
+        
+        // 5. PM Surya Ghar Subsidy Rules:
+        // Capped at Rs. 30,000 for 1 kW, Rs. 60,000 for 2 kW, Rs. 78,000 for 3 kW or higher
+        let subsidy = 0;
+        if (consumerType === "residential") {
+            if (recommendedCapacity >= 3.0) {
+                subsidy = 78000;
+            } else if (recommendedCapacity >= 2.0) {
+                subsidy = 60000;
+            } else {
+                subsidy = 30000;
+            }
+        } else if (consumerType === "agricultural") {
+            // Agricultural state support simulation
+            subsidy = recommendedCapacity * 15000;
+            if (subsidy > 45000) subsidy = 45000;
+        } else {
+            // Commercial - typically 0 direct residential subsidy
+            subsidy = 0;
+        }
+        
+        const netCost = totalCost - subsidy;
+        
+        // 6. Savings:
+        const monthlySavings = monthlyConsumption * unitRate;
+        const annualSavings = monthlySavings * 12;
+        
+        // 7. Payback period
+        const payback = annualSavings > 0 ? (netCost / annualSavings) : 0;
+        
+        // --- RENDER ESTIMATES ---
+        document.getElementById("resCapacity").innerText = recommendedCapacity.toFixed(1) + " kW";
+        document.getElementById("resSavings").innerText = "Rs. " + Math.round(annualSavings).toLocaleString("en-IN");
+        document.getElementById("resConsumption").innerText = Math.round(monthlyConsumption) + " kWh (Units)";
+        document.getElementById("resArea").innerText = areaRequired + " Sq. Ft.";
+        document.getElementById("resTotalCost").innerText = "Rs. " + Math.round(totalCost).toLocaleString("en-IN");
+        document.getElementById("resSubsidy").innerText = "- Rs. " + Math.round(subsidy).toLocaleString("en-IN");
+        document.getElementById("resNetCost").innerText = "Rs. " + Math.round(netCost).toLocaleString("en-IN");
+        document.getElementById("resPayback").innerText = payback.toFixed(1) + " Years";
+        
+        // Display results block
+        document.getElementById("calculatorCta").style.display = "none";
+        document.getElementById("resultsCard").style.display = "block";
+    });
+</script>
+{% endblock %}

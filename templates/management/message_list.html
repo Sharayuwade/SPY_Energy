@@ -1,0 +1,52 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Contact Messages - SPY ENERGY{% endblock %}
+{% block dashboard_title %}Contact Messages{% endblock %}
+{% block dashboard_subtitle %}View customer queries, feedback, and system contact details submissions{% endblock %}
+
+{% block dashboard_content %}
+<div class="card p-4 rounded-4 border-0 shadow-sm bg-white">
+    <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-envelope-open-text text-success me-2"></i> Inbox</h5>
+
+    <div class="table-responsive">
+        <table class="table align-middle table-hover">
+            <thead>
+                <tr>
+                    <th>From</th>
+                    <th>Contact Info</th>
+                    <th>Subject</th>
+                    <th>Message Details</th>
+                    <th>Received Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for message in messages %}
+                    <tr>
+                        <td class="fw-bold text-dark">{{ message.name }}</td>
+                        <td class="small">
+                            <div>{{ message.email }}</div>
+                            <div class="text-muted">{{ message.phone|default:"" }}</div>
+                        </td>
+                        <td class="fw-semibold text-secondary">{{ message.subject }}</td>
+                        <td class="small" style="max-width: 300px; white-space: normal; word-break: break-all;">
+                            {{ message.message|linebreaksbr }}
+                        </td>
+                        <td class="small text-muted">{{ message.created_at|date:"d M Y H:i" }}</td>
+                        <td>
+                            {% if request.user.role == 'super_admin' %}
+                                <a href="{% url 'message_delete' message.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Soft delete this message?')"><i class="fa-solid fa-trash"></i> Delete</a>
+                            {% else %}
+                                <span class="badge bg-light text-muted border">No Delete</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No contact messages received yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Manage Government Subsidies - SPY ENERGY{% endblock %}
+{% block dashboard_title %}Manage Government Subsidies{% endblock %}
+{% block dashboard_subtitle %}Configure subsidy schemes, states support levels, eligibility criteria, and documents required{% endblock %}
+
+{% block dashboard_content %}
+<div class="card p-4 rounded-4 border-0 shadow-sm bg-white">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-hand-holding-dollar text-success me-2"></i> Subsidy Schemes</h5>
+        <a href="{% url 'subsidy_create' %}" class="btn btn-sm btn-success"><i class="fa-solid fa-plus me-1"></i> Add Subsidy</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Scheme Name</th>
+                    <th>State</th>
+                    <th>Percentage Support</th>
+                    <th>Last Updated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for subsidy in subsidies %}
+                    <tr>
+                        <td>{{ subsidy.id }}</td>
+                        <td class="fw-bold text-dark">{{ subsidy.scheme_name }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ subsidy.state }}</span></td>
+                        <td class="fw-bold text-success">{{ subsidy.percentage }}%</td>
+                        <td class="small text-muted">{{ subsidy.last_updated|date }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{% url 'subsidy_update' subsidy.pk %}" class="btn btn-sm btn-outline-success"><i class="fa-solid fa-edit"></i> Edit</a>
+                                {% if request.user.role == 'super_admin' %}
+                                    <a href="{% url 'subsidy_delete' subsidy.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Soft delete this subsidy scheme?')"><i class="fa-solid fa-trash"></i></a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No government subsidy schemes configured yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

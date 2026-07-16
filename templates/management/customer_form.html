@@ -1,0 +1,73 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}{{ action }} Customer - SPY ENERGY{% endblock %}
+{% block dashboard_title %}{{ action }} Customer Account{% block dashboard_title_ext %}{% endblock %}{% endblock %}
+{% block dashboard_subtitle %}{{ action }} customer profiles, addresses, contact details, and role statuses{% endblock %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="form-card">
+            <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-user-gear text-success"></i> Customer Profile Settings</h4>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Username</label>
+                        {{ form.username }}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Email Address</label>
+                        {{ form.email }}
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Phone Number</label>
+                        {{ form.phone_number }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">City</label>
+                        {{ form.city }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">State</label>
+                        {{ form.state }}
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Account Role</label>
+                        {{ form.role }}
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Change Password</label>
+                        {{ form.password }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-check mt-3">
+                            {{ form.is_active }}
+                            <label class="form-check-label fw-semibold" for="id_is_active">Account Active</label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-check mt-3">
+                            {{ form.is_staff }}
+                            <label class="form-check-label fw-semibold" for="id_is_staff">Is Staff (Access Django Admin)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12 mt-4 text-end">
+                        <a href="{% url 'customer_list' %}" class="btn btn-outline-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-success px-4 py-2"><i class="fa-solid fa-floppy-disk me-2"></i> Save Profile</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}{{ action }} Project - SPY ENERGY{% endblock %}
+{% block dashboard_title %}{{ action }} Solar Project{% endblock %}
+{% block dashboard_subtitle %}{{ action }} installation logs, locations, capacities, and customer links{% endblock %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="form-card">
+            <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-diagram-project text-success"></i> Project Details</h4>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Project Title</label>
+                        {{ form.title }}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Capacity (kW)</label>
+                        {{ form.capacity_kw }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Linked Customer (Optional)</label>
+                        {{ form.customer }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Location / Address</label>
+                        {{ form.location }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Project Status</label>
+                        {{ form.status }}
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Project Image</label>
+                        {{ form.image }}
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Project Description</label>
+                        {{ form.description }}
+                    </div>
+                    
+                    <div class="col-12 mt-4 text-end">
+                        <a href="{% url 'project_list' %}" class="btn btn-outline-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-success px-4 py-2"><i class="fa-solid fa-floppy-disk me-2"></i> Save Project</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

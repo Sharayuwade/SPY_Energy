@@ -1,0 +1,78 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}System Settings - SPY ENERGY{% endblock %}
+{% block dashboard_title %}System Settings{% endblock %}
+{% block dashboard_subtitle %}Configure Twilio API credentials and SMTP server properties for real-time notifications{% endblock %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="form-card">
+            <form method="post" action="{% url 'settings_update' %}">
+                {% csrf_token %}
+                
+                <!-- Email SMTP section -->
+                <h5 class="fw-bold text-success border-bottom pb-2 mb-3"><i class="fa-solid fa-envelope"></i> SMTP Email Server Settings</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">SMTP Host</label>
+                        {{ form.email_host }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">SMTP Port</label>
+                        {{ form.email_port }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">SMTP Username / Email</label>
+                        {{ form.email_user }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">SMTP Password</label>
+                        {{ form.email_pass }}
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            {{ form.email_enabled }}
+                            <label class="form-check-label fw-semibold" for="id_email_enabled">Enable Email Notifications</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Twilio SMS section -->
+                <h5 class="fw-bold text-success border-bottom pb-2 mb-3"><i class="fa-solid fa-message"></i> Twilio SMS API Settings</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Twilio Account SID</label>
+                        {{ form.twilio_sid }}
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Twilio Auth Token</label>
+                        {{ form.twilio_token }}
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Twilio Outgoing Phone Number</label>
+                        {{ form.twilio_phone }}
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            {{ form.sms_enabled }}
+                            <label class="form-check-label fw-semibold" for="id_sms_enabled">Enable SMS Notifications</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-end">
+                    <button type="submit" class="btn btn-success px-4 py-2"><i class="fa-solid fa-floppy-disk me-2"></i> Save Configurations</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4 mt-4 mt-lg-0">
+        <div class="card p-4 border-0 shadow-sm rounded-4 bg-white">
+            <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-shield-check"></i> Connection Status</h5>
+            <p class="small text-muted">By default, if credentials are not configured or the 'Enable' switches are toggled off, Spy Energy falls back to mocking all communication channels.</p>
+            <p class="small text-muted mb-0">Mock notifications will be written directly to the terminal stdout logs for safety, ensuring easy sandbox verification.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,323 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Recycle Bin - SPY ENERGY{% endblock %}
+{% block dashboard_title %}Recycle Bin (Deleted Records){% endblock %}
+{% block dashboard_subtitle %}View soft-deleted records, restore them, or permanently purge them from the database{% endblock %}
+
+{% block dashboard_content %}
+<!-- Tabs navigation -->
+<ul class="nav nav-pills mb-4 gap-2" id="recycleTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-success active" id="bookings-tab" data-bs-toggle="tab" data-bs-target="#bookings-panel" type="button" role="tab"><i class="fa-solid fa-file-invoice me-1"></i> Bookings</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-success" id="categories-tab" data-bs-toggle="tab" data-bs-target="#categories-panel" type="button" role="tab"><i class="fa-solid fa-folder me-1"></i> Categories</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-success" id="services-tab" data-bs-toggle="tab" data-bs-target="#services-panel" type="button" role="tab"><i class="fa-solid fa-screwdriver-wrench me-1"></i> Services</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-success" id="slots-tab" data-bs-toggle="tab" data-bs-target="#slots-panel" type="button" role="tab"><i class="fa-solid fa-calendar-days me-1"></i> Slots</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-success" id="subsidies-tab" data-bs-toggle="tab" data-bs-target="#subsidies-panel" type="button" role="tab"><i class="fa-solid fa-hand-holding-dollar me-1"></i> Subsidies</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-success" id="projects-tab" data-bs-toggle="tab" data-bs-target="#projects-panel" type="button" role="tab"><i class="fa-solid fa-diagram-project me-1"></i> Projects</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-success" id="customers-tab" data-bs-toggle="tab" data-bs-target="#customers-panel" type="button" role="tab"><i class="fa-solid fa-users me-1"></i> Customers</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-success" id="messages-tab" data-bs-toggle="tab" data-bs-target="#messages-panel" type="button" role="tab"><i class="fa-solid fa-envelope me-1"></i> Messages</button>
+    </li>
+</ul>
+
+<!-- Tabs panels -->
+<div class="tab-content bg-white p-4 rounded-4 shadow-sm border" id="recycleTabsContent">
+    
+    <!-- Bookings Panel -->
+    <div class="tab-pane fade show active" id="bookings-panel" role="tabpanel">
+        <h5 class="fw-bold mb-3 text-dark">Deleted Bookings</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Customer</th>
+                        <th>Service</th>
+                        <th>Deleted Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in deleted_bookings %}
+                        <tr>
+                            <td class="fw-bold text-success">{{ item.booking_id }}</td>
+                            <td>{{ item.customer.username }}</td>
+                            <td>{{ item.service.name }}</td>
+                            <td class="small text-muted">{{ item.deleted_at }}</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'restore_record' 'Booking' item.pk %}" class="btn btn-sm btn-success"><i class="fa-solid fa-trash-can-arrow-up"></i> Restore</a>
+                                    <a href="{% url 'purge_record' 'Booking' item.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('Purge this booking permanently?')"><i class="fa-solid fa-ban"></i> Purge</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-center py-3 text-muted">No deleted bookings found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Categories Panel -->
+    <div class="tab-pane fade" id="categories-panel" role="tabpanel">
+        <h5 class="fw-bold mb-3 text-dark">Deleted Categories</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Slug</th>
+                        <th>Deleted Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in deleted_categories %}
+                        <tr>
+                            <td class="fw-bold text-dark">{{ item.name }}</td>
+                            <td>{{ item.slug }}</td>
+                            <td class="small text-muted">{{ item.deleted_at }}</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'restore_record' 'Category' item.pk %}" class="btn btn-sm btn-success"><i class="fa-solid fa-trash-can-arrow-up"></i> Restore</a>
+                                    <a href="{% url 'purge_record' 'Category' item.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('Purge this category permanently?')"><i class="fa-solid fa-ban"></i> Purge</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-center py-3 text-muted">No deleted categories found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Services Panel -->
+    <div class="tab-pane fade" id="services-panel" role="tabpanel">
+        <h5 class="fw-bold mb-3 text-dark">Deleted Services</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Capacity</th>
+                        <th>Deleted Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in deleted_services %}
+                        <tr>
+                            <td class="fw-bold text-dark">{{ item.name }}</td>
+                            <td>{{ item.category.name }}</td>
+                            <td>{{ item.capacity_kw }} kW</td>
+                            <td class="small text-muted">{{ item.deleted_at }}</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'restore_record' 'Service' item.pk %}" class="btn btn-sm btn-success"><i class="fa-solid fa-trash-can-arrow-up"></i> Restore</a>
+                                    <a href="{% url 'purge_record' 'Service' item.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('Purge this service permanently?')"><i class="fa-solid fa-ban"></i> Purge</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-center py-3 text-muted">No deleted services found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Slots Panel -->
+    <div class="tab-pane fade" id="slots-panel" role="tabpanel">
+        <h5 class="fw-bold mb-3 text-dark">Deleted Slots</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time Slot</th>
+                        <th>Deleted Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in deleted_slots %}
+                        <tr>
+                            <td class="fw-bold text-dark">{{ item.date }}</td>
+                            <td>{{ item.time_slot }}</td>
+                            <td class="small text-muted">{{ item.deleted_at }}</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'restore_record' 'AvailableSlot' item.pk %}" class="btn btn-sm btn-success"><i class="fa-solid fa-trash-can-arrow-up"></i> Restore</a>
+                                    <a href="{% url 'purge_record' 'AvailableSlot' item.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('Purge this slot permanently?')"><i class="fa-solid fa-ban"></i> Purge</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-center py-3 text-muted">No deleted slots found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Subsidies Panel -->
+    <div class="tab-pane fade" id="subsidies-panel" role="tabpanel">
+        <h5 class="fw-bold mb-3 text-dark">Deleted Subsidies</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Scheme Name</th>
+                        <th>State</th>
+                        <th>Percentage</th>
+                        <th>Deleted Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in deleted_subsidies %}
+                        <tr>
+                            <td class="fw-bold text-dark">{{ item.scheme_name }}</td>
+                            <td>{{ item.state }}</td>
+                            <td>{{ item.percentage }}%</td>
+                            <td class="small text-muted">{{ item.deleted_at }}</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'restore_record' 'GovernmentSubsidy' item.pk %}" class="btn btn-sm btn-success"><i class="fa-solid fa-trash-can-arrow-up"></i> Restore</a>
+                                    <a href="{% url 'purge_record' 'GovernmentSubsidy' item.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('Purge this subsidy scheme permanently?')"><i class="fa-solid fa-ban"></i> Purge</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-center py-3 text-muted">No deleted subsidy schemes found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Projects Panel -->
+    <div class="tab-pane fade" id="projects-panel" role="tabpanel">
+        <h5 class="fw-bold mb-3 text-dark">Deleted Projects</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Location</th>
+                        <th>Capacity</th>
+                        <th>Deleted Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in deleted_projects %}
+                        <tr>
+                            <td class="fw-bold text-dark">{{ item.title }}</td>
+                            <td>{{ item.location }}</td>
+                            <td>{{ item.capacity_kw }} kW</td>
+                            <td class="small text-muted">{{ item.deleted_at }}</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'restore_record' 'Project' item.pk %}" class="btn btn-sm btn-success"><i class="fa-solid fa-trash-can-arrow-up"></i> Restore</a>
+                                    <a href="{% url 'purge_record' 'Project' item.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('Purge this project permanently?')"><i class="fa-solid fa-ban"></i> Purge</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-center py-3 text-muted">No deleted projects found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Customers Panel -->
+    <div class="tab-pane fade" id="customers-panel" role="tabpanel">
+        <h5 class="fw-bold mb-3 text-dark">Deleted Customers</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Deleted Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in deleted_customers %}
+                        <tr>
+                            <td class="fw-bold text-dark">{{ item.username }}</td>
+                            <td>{{ item.email }}</td>
+                            <td>{{ item.phone_number }}</td>
+                            <td class="small text-muted">{{ item.deleted_at }}</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'restore_record' 'User' item.pk %}" class="btn btn-sm btn-success"><i class="fa-solid fa-trash-can-arrow-up"></i> Restore</a>
+                                    <a href="{% url 'purge_record' 'User' item.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('Purge this customer permanently?')"><i class="fa-solid fa-ban"></i> Purge</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-center py-3 text-muted">No deleted customer accounts found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Messages Panel -->
+    <div class="tab-pane fade" id="messages-panel" role="tabpanel">
+        <h5 class="fw-bold mb-3 text-dark">Deleted Messages</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>From</th>
+                        <th>Subject</th>
+                        <th>Message</th>
+                        <th>Deleted Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in deleted_messages %}
+                        <tr>
+                            <td class="fw-bold text-dark">{{ item.name }}</td>
+                            <td>{{ item.subject }}</td>
+                            <td class="small" style="max-width: 250px; white-space: normal;">{{ item.message|truncatewords:10 }}</td>
+                            <td class="small text-muted">{{ item.deleted_at }}</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'restore_record' 'ContactMessage' item.pk %}" class="btn btn-sm btn-success"><i class="fa-solid fa-trash-can-arrow-up"></i> Restore</a>
+                                    <a href="{% url 'purge_record' 'ContactMessage' item.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('Purge this message permanently?')"><i class="fa-solid fa-ban"></i> Purge</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-center py-3 text-muted">No deleted inbox messages found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

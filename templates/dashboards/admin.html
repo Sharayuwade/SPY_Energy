@@ -1,0 +1,164 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Admin Dashboard - SPY ENERGY{% endblock %}
+{% block dashboard_title %}Admin Dashboard{% endblock %}
+{% block dashboard_subtitle %}Manage services, assign engineers, and verify incoming requests{% endblock %}
+
+{% block dashboard_content %}
+<!-- Admin Counters -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{{ bookings_today_count }}</h3>
+                <p>Today's Bookings</p>
+            </div>
+            <div class="stat-icon bg-success-subtle text-success">
+                <i class="fa-solid fa-calendar-day"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{{ pending_bookings_count }}</h3>
+                <p>Pending Review</p>
+            </div>
+            <div class="stat-icon bg-warning-subtle text-warning">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{{ completed_bookings_count }}</h3>
+                <p>Completed Installations</p>
+            </div>
+            <div class="stat-icon bg-info-subtle text-info">
+                <i class="fa-solid fa-square-check"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{{ new_customers_count }}</h3>
+                <p>New Customers (Today)</p>
+            </div>
+            <div class="stat-icon bg-primary-subtle text-primary">
+                <i class="fa-solid fa-users-line"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{{ projects_count }}</h3>
+                <p>Total Projects</p>
+            </div>
+            <div class="stat-icon bg-danger-subtle text-danger">
+                <i class="fa-solid fa-diagram-project"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{{ messages_count }}</h3>
+                <p>Total Messages</p>
+            </div>
+            <div class="stat-icon bg-secondary-subtle text-secondary">
+                <i class="fa-solid fa-comment-dots"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Bookings Table -->
+<div class="card p-4 rounded-4 border-0 shadow-sm bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-folder-open text-success me-2"></i> Recent Booking Requests</h5>
+        <a href="{% url 'booking_list' %}" class="btn btn-sm btn-outline-success">View All Bookings</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Category</th>
+                    <th>Slot</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in recent_bookings %}
+                    <tr>
+                        <td class="fw-bold text-success">{{ booking.booking_id }}</td>
+                        <td>{{ booking.customer.username }}</td>
+                        <td class="small">{{ booking.customer.phone_number }}</td>
+                        <td>{{ booking.category.name }}</td>
+                        <td class="small">{{ booking.available_slot.date }} ({{ booking.available_slot.time_slot }})</td>
+                        <td>
+                            <span class="badge {% if booking.status == 'completed' %}bg-success{% elif booking.status == 'pending' %}bg-warning text-dark{% else %}bg-info{% endif %}">
+                                {{ booking.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{% url 'booking_update' booking.pk %}" class="btn btn-sm btn-outline-success" title="Update / Verify / Assign"><i class="fa-solid fa-edit"></i> Process</a>
+                                {% if request.user.role == 'super_admin' %}
+                                    <a href="{% url 'booking_delete' booking.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Soft delete booking?')" title="Soft Delete"><i class="fa-solid fa-trash"></i></a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No bookings registered yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Admin Policy Warning -->
+    <div class="col-md-6">
+        <div class="p-4 bg-light rounded-4 border">
+            <h5 class="fw-bold mb-3"><i class="fa-solid fa-shield-halved text-success me-2"></i> Role Privileges & Policies</h5>
+            <p class="small text-muted">As an **Admin** user:</p>
+            <ul class="small text-muted ps-3 d-flex flex-column gap-2">
+                <li>You can add and update categories, services, slots, subsidies, and projects.</li>
+                <li>You can review bookings, assign installation engineers, and update statuses.</li>
+                <li class="text-danger fw-bold"><i class="fa-solid fa-ban"></i> You are blocked from deleting any records. Delete options are restricted to Super Admins.</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Quick Links -->
+    <div class="col-md-6">
+        <div class="p-4 bg-white rounded-4 border shadow-sm h-100">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-bolt-lightning text-success me-2"></i> Fast Actions</h5>
+            <div class="row g-2">
+                <div class="col-6">
+                    <a href="{% url 'service_create' %}" class="btn btn-outline-success w-100 py-2 small fw-semibold"><i class="fa-solid fa-plus-circle me-1"></i> Add Service</a>
+                </div>
+                <div class="col-6">
+                    <a href="{% url 'slot_create' %}" class="btn btn-outline-success w-100 py-2 small fw-semibold"><i class="fa-solid fa-calendar-plus me-1"></i> Add Slot</a>
+                </div>
+                <div class="col-6">
+                    <a href="{% url 'subsidy_create' %}" class="btn btn-outline-success w-100 py-2 small fw-semibold"><i class="fa-solid fa-hand-holding-dollar me-1"></i> Add Subsidy</a>
+                </div>
+                <div class="col-6">
+                    <a href="{% url 'project_create' %}" class="btn btn-outline-success w-100 py-2 small fw-semibold"><i class="fa-solid fa-diagram-project me-1"></i> Add Project</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

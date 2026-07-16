@@ -1,0 +1,41 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}{{ action }} Slot - SPY ENERGY{% endblock %}
+{% block dashboard_title %}{{ action }} Survey Slot{% endblock %}
+{% block dashboard_subtitle %}{{ action }} calendar inspection windows for customer selection{% endblock %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="form-card">
+            <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-calendar-plus text-success"></i> Slot Details</h4>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Target Date</label>
+                        {{ form.date }}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Time Window</label>
+                        {{ form.time_slot }}
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="form-check form-switch mt-2">
+                            {{ form.is_booked }}
+                            <label class="form-check-label fw-semibold" for="id_is_booked">Mark as Booked / Reserved</label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12 mt-4 text-end">
+                        <a href="{% url 'slot_list' %}" class="btn btn-outline-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-success px-4 py-2"><i class="fa-solid fa-floppy-disk me-2"></i> Save Slot</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

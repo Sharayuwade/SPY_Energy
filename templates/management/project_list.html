@@ -1,0 +1,65 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Manage Projects - SPY ENERGY{% endblock %}
+{% block dashboard_title %}Manage Projects{% endblock %}
+{% block dashboard_subtitle %}View and update active and completed solar panel installations{% endblock %}
+
+{% block dashboard_content %}
+<div class="card p-4 rounded-4 border-0 shadow-sm bg-white">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-diagram-project text-success me-2"></i> Solar Projects</h5>
+        <a href="{% url 'project_create' %}" class="btn btn-sm btn-success"><i class="fa-solid fa-plus me-1"></i> Add Project</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Image</th>
+                    <th>Title</th>
+                    <th>Location</th>
+                    <th>Capacity (kW)</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for project in projects %}
+                    <tr>
+                        <td>{{ project.id }}</td>
+                        <td>
+                            {% if project.image %}
+                                <img src="{{ project.image.url }}" alt="Project" class="rounded" style="width: 50px; height: 35px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-success-subtle text-success rounded text-center d-flex align-items-center justify-content-center" style="width: 50px; height: 35px;">
+                                    <i class="fa-solid fa-industry text-xs"></i>
+                                </div>
+                            {% endif %}
+                        </td>
+                        <td class="fw-bold text-dark">{{ project.title }}</td>
+                        <td>{{ project.location }}</td>
+                        <td>{{ project.capacity_kw }} kW</td>
+                        <td>
+                            <span class="badge {% if project.status == 'completed' %}bg-success{% elif project.status == 'installation' %}bg-info{% else %}bg-secondary{% endif %}">
+                                {{ project.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{% url 'project_update' project.pk %}" class="btn btn-sm btn-outline-success"><i class="fa-solid fa-edit"></i> Edit</a>
+                                {% if request.user.role == 'super_admin' %}
+                                    <a href="{% url 'project_delete' project.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Soft delete this project?')"><i class="fa-solid fa-trash"></i></a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No solar projects configured yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

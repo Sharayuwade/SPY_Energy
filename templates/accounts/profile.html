@@ -1,0 +1,81 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}My Profile - SPY ENERGY{% endblock %}
+{% block dashboard_title %}Edit Profile{% endblock %}
+{% block dashboard_subtitle %}Manage your contact details and avatar{% endblock %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="form-card">
+            <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-user-gear text-success"></i> Edit Details</h4>
+            
+            <form method="post" enctype="multipart/form-data" action="{% url 'profile' %}">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Email Address</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Phone Number</label>
+                        {{ form.phone_number }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">City</label>
+                        {{ form.city }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">State</label>
+                        {{ form.state }}
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Profile Image</label>
+                        {{ form.profile_picture }}
+                        {% if request.user.profile_picture %}
+                            <div class="mt-2">
+                                <img src="{{ request.user.profile_picture.url }}" alt="Profile" class="rounded border p-1" style="max-height: 80px;">
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-12 mt-4 text-end">
+                        <button type="submit" class="btn btn-success px-4 py-2"><i class="fa-solid fa-floppy-disk me-2"></i> Save Changes</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mt-4 mt-lg-0">
+        <div class="card p-4 text-center border-0 shadow-sm rounded-4 bg-white">
+            <div class="position-relative mx-auto mb-3" style="width: 120px; height: 120px;">
+                {% if request.user.profile_picture %}
+                    <img src="{{ request.user.profile_picture.url }}" alt="Avatar" class="rounded-circle border border-3 border-success shadow" style="width: 100%; height: 100%; object-fit: cover;">
+                {% else %}
+                    <div class="bg-success text-white rounded-circle border border-3 border-success shadow d-flex align-items-center justify-content-center" style="width: 100%; height: 100%; font-size: 3rem; font-weight: 700;">
+                        {{ request.user.username|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+            </div>
+            <h4 class="fw-bold text-dark mb-1">{{ request.user.get_full_name|default:request.user.username }}</h4>
+            <span class="badge bg-success-subtle text-success text-uppercase px-3 py-2 rounded-pill small mb-3">{{ request.user.get_role_display }}</span>
+            <hr>
+            <div class="text-start">
+                <p class="small mb-2 text-muted"><strong>Username:</strong> {{ request.user.username }}</p>
+                <p class="small mb-2 text-muted"><strong>Email:</strong> {{ request.user.email }}</p>
+                <p class="small mb-2 text-muted"><strong>Phone:</strong> {{ request.user.phone_number|default:"Not specified" }}</p>
+                <p class="small mb-2 text-muted"><strong>Location:</strong> {{ request.user.city|default:"" }}, {{ request.user.state|default:"" }}</p>
+                <p class="small mb-0 text-muted"><strong>Joined:</strong> {{ request.user.date_joined|date }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

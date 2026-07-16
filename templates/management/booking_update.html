@@ -1,0 +1,55 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Process Booking - SPY ENERGY{% endblock %}
+{% block dashboard_title %}Process Installation Booking{% endblock %}
+{% block dashboard_subtitle %}Change booking flow status and assign field inspection engineers{% endblock %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="form-card">
+            <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-edit text-success"></i> Booking Status & Assignment</h4>
+            
+            <form method="post" action="{% url 'booking_update' booking.pk %}">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Installation Flow Status</label>
+                        {{ form.status }}
+                        <div class="form-text text-muted">Updating this status will trigger email/SMS alerts to the customer.</div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Engineer Full Name</label>
+                        {{ form.engineer_name }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Engineer Phone Number</label>
+                        {{ form.engineer_phone }}
+                    </div>
+                    
+                    <div class="col-12 mt-4 text-end">
+                        <a href="{% url 'booking_list' %}" class="btn btn-outline-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-success px-4 py-2"><i class="fa-solid fa-floppy-disk me-2"></i> Save Assignment</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mt-4 mt-lg-0">
+        <div class="card p-4 border-0 shadow-sm rounded-4 bg-white">
+            <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-circle-info"></i> Booking Overview</h5>
+            <div class="small">
+                <p class="mb-2"><strong>Booking ID:</strong> <span class="text-success fw-bold">{{ booking.booking_id }}</span></p>
+                <p class="mb-2"><strong>Customer Name:</strong> {{ booking.customer.username }}</p>
+                <p class="mb-2"><strong>Phone Number:</strong> {{ booking.customer.phone_number }}</p>
+                <p class="mb-2"><strong>Solar System requested:</strong> {{ booking.service.name }}</p>
+                <p class="mb-2"><strong>Site Visit Slot:</strong> {{ booking.available_slot.date }} ({{ booking.available_slot.time_slot }})</p>
+                <p class="mb-2"><strong>Target Address:</strong></p>
+                <p class="bg-light p-2 rounded text-muted font-monospace small mb-0">{{ booking.address }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}{{ action }} Subsidy - SPY ENERGY{% endblock %}
+{% block dashboard_title %}{{ action }} Subsidy Scheme{% endblock %}
+{% block dashboard_subtitle %}{{ action }} government solar installation support details{% endblock %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="form-card">
+            <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-hand-holding-dollar text-success"></i> Scheme Details</h4>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Scheme Name</label>
+                        {{ form.scheme_name }}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Target State / Region</label>
+                        {{ form.state }}
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Subsidy Percentage (e.g. 40.00)</label>
+                        {{ form.percentage }}
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Eligibility Criteria</label>
+                        {{ form.eligibility }}
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Documents Required</label>
+                        {{ form.documents_required }}
+                    </div>
+                    
+                    <div class="col-12 mt-4 text-end">
+                        <a href="{% url 'subsidy_list' %}" class="btn btn-outline-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-success px-4 py-2"><i class="fa-solid fa-floppy-disk me-2"></i> Save Scheme</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

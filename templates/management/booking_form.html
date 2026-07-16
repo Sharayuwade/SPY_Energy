@@ -1,0 +1,91 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Book Installation - SPY ENERGY{% endblock %}
+{% block dashboard_title %}Book Solar Installation{% endblock %}
+{% block dashboard_subtitle %}Configure your solar panels, schedule slot, and request review{% endblock %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="form-card">
+            <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-calendar-check text-success"></i> Installation Details</h4>
+            
+            <form method="post" action="{% url 'booking_create' %}">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Solar Category</label>
+                        {{ form.category }}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Solar Service / Size</label>
+                        {{ form.service }}
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Select Site Visit Slot (Available Slots Only)</label>
+                        {{ form.available_slot }}
+                        <div class="form-text text-muted">Slots are managed by admins based on engineering availability.</div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Detailed Installation Address</label>
+                        {{ form.address }}
+                    </div>
+                    
+                    <div class="col-12 mt-4 text-end">
+                        <button type="submit" class="btn btn-success px-4 py-2"><i class="fa-solid fa-check-circle me-2"></i> Submit Booking Request</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mt-4 mt-lg-0">
+        <div class="card p-4 border-0 shadow-sm rounded-4 bg-white">
+            <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-circle-info"></i> Booking Instructions</h5>
+            <p class="small text-muted mb-2">1. **Category**: Choose whether you need On Grid (saving bills), Off Grid (backup dependency), Hybrid, or Solar Pump.</p>
+            <p class="small text-muted mb-2">2. **Service**: Select the system size (e.g. 3kW, 5kW) that aligns with your average monthly bill.</p>
+            <p class="small text-muted mb-2">3. **Visit Slot**: Our installation engineers will arrive at your address during the scheduled slot to perform technical feasibility checks and outline subsidy applications.</p>
+            <p class="small text-muted mb-0">4. **SMS**: You will receive an instant SMS confirmation once the booking is successfully saved.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // AJAX Category -> Services dynamic dropdown
+    document.addEventListener("DOMContentLoaded", function() {
+        const categoryField = document.getElementById("id_category");
+        const serviceField = document.getElementById("id_service");
+
+        function updateServices() {
+            const categoryId = categoryField.value;
+            if (!categoryId) {
+                serviceField.innerHTML = '<option value="">---------</option>';
+                return;
+            }
+
+            fetch(`/management/api/services-by-category/${categoryId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    let options = '<option value="">---------</option>';
+                    data.forEach(service => {
+                        options += `<option value="${service.id}">${service.name} (${service.capacity_kw} kW - Rs. ${parseFloat(service.estimated_cost).toLocaleString("en-IN")})</option>`;
+                    });
+                    serviceField.innerHTML = options;
+                })
+                .catch(err => {
+                    console.error("Failed to fetch services:", err);
+                });
+        }
+
+        categoryField.addEventListener("change", updateServices);
+        // Run once on load if initial category exists
+        if (categoryField.value) {
+            updateServices();
+        }
+    });
+</script>
+{% endblock %}

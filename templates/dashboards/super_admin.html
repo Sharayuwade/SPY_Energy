@@ -1,0 +1,189 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Super Admin Dashboard - SPY ENERGY{% endblock %}
+{% block dashboard_title %}Super Admin Control Panel{% endblock %}
+{% block dashboard_subtitle %}System-wide configurations, reports, delete recovery, and settings{% endblock %}
+
+{% block dashboard_content %}
+<!-- Super Admin Stats Grid -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{{ total_customers }}</h3>
+                <p>Total Customers</p>
+            </div>
+            <div class="stat-icon bg-success-subtle text-success">
+                <i class="fa-solid fa-users"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{{ total_bookings }}</h3>
+                <p>Total Bookings</p>
+            </div>
+            <div class="stat-icon bg-primary-subtle text-primary">
+                <i class="fa-solid fa-file-invoice"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{{ pending_bookings }}</h3>
+                <p>Pending Verification</p>
+            </div>
+            <div class="stat-icon bg-warning-subtle text-warning">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>Rs. {{ revenue|floatformat:2 }}</h3>
+                <p>Estimated Revenue</p>
+            </div>
+            <div class="stat-icon bg-danger-subtle text-danger">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Chart Section -->
+    <div class="col-lg-8">
+        <div class="card p-4 rounded-4 border-0 shadow-sm bg-white h-100">
+            <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-chart-pie text-success me-2"></i> Booking Flow Analytics</h5>
+            <div style="position: relative; height: 300px;">
+                <canvas id="bookingChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Super Admin Quick Links -->
+    <div class="col-lg-4">
+        <div class="card p-4 rounded-4 border-0 shadow-sm bg-white h-100 d-flex flex-column">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-sliders text-success me-2"></i> System Controls</h5>
+            
+            <div class="d-flex flex-column gap-2 mb-4">
+                <a href="{% url 'settings_update' %}" class="btn btn-outline-success text-start py-2.5 fw-semibold"><i class="fa-solid fa-gears me-2"></i> Configure SMS & SMTP Email</a>
+                <a href="{% url 'recycle_bin' %}" class="btn btn-outline-warning text-start py-2.5 fw-semibold"><i class="fa-solid fa-trash-arrow-up me-2"></i> Recycle Bin (Deleted Records)</a>
+                <a href="{% url 'customer_create' %}" class="btn btn-outline-primary text-start py-2.5 fw-semibold"><i class="fa-solid fa-user-plus me-2"></i> Create Customer Account</a>
+            </div>
+            
+            <div class="p-3 bg-light rounded border mt-auto">
+                <h6 class="fw-bold text-success small mb-1"><i class="fa-solid fa-shield-halved"></i> Super Admin Privileges</h6>
+                <p class="small text-muted mb-0">You have full system CRUD control. This includes deleting records (which are sent to the Recycle Bin) and permanently purging or restoring records from safety states.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Booking Requests -->
+<div class="card p-4 rounded-4 border-0 shadow-sm bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-folder-open text-success me-2"></i> Recent Booking Requests</h5>
+        <a href="{% url 'booking_list' %}" class="btn btn-sm btn-outline-success">View All Bookings</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Customer</th>
+                    <th>Service Requested</th>
+                    <th>Slot Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in recent_bookings %}
+                    <tr>
+                        <td class="fw-bold text-success">{{ booking.booking_id }}</td>
+                        <td>{{ booking.customer.username }}</td>
+                        <td>{{ booking.service.name }}</td>
+                        <td class="small">{{ booking.available_slot.date }} ({{ booking.available_slot.time_slot }})</td>
+                        <td>
+                            <span class="badge {% if booking.status == 'completed' %}bg-success{% elif booking.status == 'pending' %}bg-warning text-dark{% else %}bg-info{% endif %}">
+                                {{ booking.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{% url 'booking_update' booking.pk %}" class="btn btn-sm btn-outline-success" title="Update / Verify / Assign"><i class="fa-solid fa-edit"></i></a>
+                                <a href="{% url 'booking_delete' booking.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Soft delete booking?')" title="Soft Delete"><i class="fa-solid fa-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No bookings registered yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Include Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('bookingChart').getContext('2d');
+    const bookingChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Pending', 'Verified', 'Engineer Assigned', 'In Progress', 'Completed'],
+            datasets: [{
+                label: 'Bookings by Flow State',
+                data: [
+                    {{ status_counts.pending }},
+                    {{ status_counts.verified }},
+                    {{ status_counts.assigned }},
+                    {{ status_counts.installation }},
+                    {{ status_counts.completed }}
+                ],
+                backgroundColor: [
+                    'rgba(234, 179, 8, 0.6)',  // Yellow
+                    'rgba(59, 130, 246, 0.6)',  // Blue
+                    'rgba(99, 102, 241, 0.6)',  // Indigo
+                    'rgba(168, 85, 247, 0.6)',  // Purple
+                    'rgba(22, 163, 74, 0.6)'    // Green
+                ],
+                borderColor: [
+                    'rgba(234, 179, 8, 1)',
+                    'rgba(59, 130, 246, 1)',
+                    'rgba(99, 102, 241, 1)',
+                    'rgba(168, 85, 247, 1)',
+                    'rgba(22, 163, 74, 1)'
+                ],
+                borderWidth: 1.5,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}{{ action }} Service - SPY ENERGY{% endblock %}
+{% block dashboard_title %}{{ action }} Service{% endblock %}
+{% block dashboard_subtitle %}{{ action }} solar installation capacity, categories, and estimates{% endblock %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="form-card">
+            <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-screwdriver-wrench text-success"></i> Service Details</h4>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Service Name</label>
+                        {{ form.name }}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Solar Category</label>
+                        {{ form.category }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Capacity (kW or HP)</label>
+                        {{ form.capacity_kw }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Estimated Base Cost (Rs)</label>
+                        {{ form.estimated_cost }}
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Description</label>
+                        {{ form.description }}
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Service Image</label>
+                        {{ form.image }}
+                    </div>
+                    
+                    <div class="col-12 mt-4 text-end">
+                        <a href="{% url 'service_list' %}" class="btn btn-outline-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-success px-4 py-2"><i class="fa-solid fa-floppy-disk me-2"></i> Save Service</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,182 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Customer Dashboard - SPY ENERGY{% endblock %}
+{% block dashboard_title %}Customer Dashboard{% endblock %}
+{% block dashboard_subtitle %}Manage your solar panel installations & track progress{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+    <!-- Stat row -->
+    <div class="col-lg-4 col-md-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{% if current_booking %}{{ current_booking.booking_id }}{% else %}N/A{% endif %}</h3>
+                <p>Current Booking ID</p>
+            </div>
+            <div class="stat-icon bg-success-subtle text-success">
+                <i class="fa-solid fa-file-invoice"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 col-md-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{% if current_booking %}{{ current_booking.get_status_display }}{% else %}No active booking{% endif %}</h3>
+                <p>Installation Status</p>
+            </div>
+            <div class="stat-icon bg-info-subtle text-info">
+                <i class="fa-solid fa-spinner"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>Rs. {{ estimated_savings|floatformat:0 }}</h3>
+                <p>Est. Monthly Savings</p>
+            </div>
+            <div class="stat-icon bg-warning-subtle text-warning">
+                <i class="fa-solid fa-piggy-bank"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stepper for active installation tracker -->
+{% if current_booking %}
+<div class="card p-4 rounded-4 shadow-sm border border-success-subtle mt-4 bg-white">
+    <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-truck-ramp-box text-success"></i> Installation Progress Tracker</h5>
+    
+    <div class="row text-center position-relative g-2">
+        <!-- Progress bar line -->
+        <div class="position-absolute d-none d-md-block bg-success" style="height: 4px; top: 22px; left: 10%; right: 10%; z-index: 1; 
+             width: 80%; background: linear-gradient(to right, 
+             #16a34a {% if current_booking.status == 'pending' %}0%{% elif current_booking.status == 'verified' %}25%{% elif current_booking.status == 'assigned' %}50%{% elif current_booking.status == 'installation' %}75%{% else %}100%{% endif %}, 
+             #e2e8f0 0%);">
+        </div>
+        
+        <div class="col-12 col-md-2 offset-md-1 position-relative" style="z-index: 2;">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center border border-3 {% if current_booking.status == 'pending' or current_booking.status == 'verified' or current_booking.status == 'assigned' or current_booking.status == 'installation' or current_booking.status == 'completed' %}border-success bg-success text-white{% else %}border-secondary bg-white text-muted{% endif %}" style="width: 48px; height: 48px;">
+                <i class="fa-solid fa-file-signature"></i>
+            </div>
+            <div class="fw-bold small mt-2">Requested</div>
+            <div class="text-muted small" style="font-size: 0.7rem;">Waiting review</div>
+        </div>
+        
+        <div class="col-12 col-md-2 position-relative" style="z-index: 2;">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center border border-3 {% if current_booking.status == 'verified' or current_booking.status == 'assigned' or current_booking.status == 'installation' or current_booking.status == 'completed' %}border-success bg-success text-white{% else %}border-secondary bg-white text-muted{% endif %}" style="width: 48px; height: 48px;">
+                <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div class="fw-bold small mt-2">Verified</div>
+            <div class="text-muted small" style="font-size: 0.7rem;">Details confirmed</div>
+        </div>
+
+        <div class="col-12 col-md-2 position-relative" style="z-index: 2;">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center border border-3 {% if current_booking.status == 'assigned' or current_booking.status == 'installation' or current_booking.status == 'completed' %}border-success bg-success text-white{% else %}border-secondary bg-white text-muted{% endif %}" style="width: 48px; height: 48px;">
+                <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <div class="fw-bold small mt-2">Engineer Assigned</div>
+            <div class="text-muted small" style="font-size: 0.7rem;">Site survey ready</div>
+        </div>
+
+        <div class="col-12 col-md-2 position-relative" style="z-index: 2;">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center border border-3 {% if current_booking.status == 'installation' or current_booking.status == 'completed' %}border-success bg-success text-white{% else %}border-secondary bg-white text-muted{% endif %}" style="width: 48px; height: 48px;">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+            </div>
+            <div class="fw-bold small mt-2">Installation</div>
+            <div class="text-muted small" style="font-size: 0.7rem;">In progress</div>
+        </div>
+
+        <div class="col-12 col-md-2 position-relative" style="z-index: 2;">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center border border-3 {% if current_booking.status == 'completed' %}border-success bg-success text-white{% else %}border-secondary bg-white text-muted{% endif %}" style="width: 48px; height: 48px;">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="fw-bold small mt-2">Completed</div>
+            <div class="text-muted small" style="font-size: 0.7rem;">System online</div>
+        </div>
+    </div>
+
+    <!-- Active Engineer card -->
+    {% if current_booking.engineer_name %}
+        <div class="mt-4 p-3 bg-light rounded border d-flex align-items-center gap-3">
+            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                <i class="fa-solid fa-id-card"></i>
+            </div>
+            <div>
+                <h6 class="fw-bold mb-1">Assigned Installation Engineer: {{ current_booking.engineer_name }}</h6>
+                <p class="small text-muted mb-0"><i class="fa-solid fa-phone"></i> Contact Phone: <strong>{{ current_booking.engineer_phone }}</strong> | Scheduling site inspection slot</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="row g-4 mt-1">
+    <!-- Left column: Booking list -->
+    <div class="col-lg-8">
+        <div class="card p-4 rounded-4 border-0 shadow-sm bg-white h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0 text-dark">My Bookings</h5>
+                <a href="{% url 'booking_create' %}" class="btn btn-sm btn-success"><i class="fa-solid fa-plus me-1"></i> Add Booking</a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Service</th>
+                            <th>Visit Date</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                            <tr>
+                                <td class="fw-bold text-success">{{ booking.booking_id }}</td>
+                                <td>{{ booking.service.name }}</td>
+                                <td class="small">{{ booking.available_slot.date }} ({{ booking.available_slot.time_slot }})</td>
+                                <td>
+                                    <span class="badge {% if booking.status == 'completed' %}bg-success{% elif booking.status == 'pending' %}bg-warning text-dark{% else %}bg-info{% endif %}">
+                                        {{ booking.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="small text-muted">{{ booking.created_at|date:"d M Y" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    <i class="fa-solid fa-calendar-xmark display-4 mb-2 d-block"></i>
+                                    You have not booked any installations yet.
+                                    <div class="mt-3">
+                                        <a href="{% url 'booking_create' %}" class="btn btn-sm btn-success">Book Your Solar Visit</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right column: Notifications / Side information -->
+    <div class="col-lg-4">
+        <div class="card p-4 rounded-4 border-0 shadow-sm bg-white h-100">
+            <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-bell text-success"></i> Notifications</h5>
+            
+            <div class="d-flex flex-column gap-3">
+                {% for notif in notifications %}
+                    <div class="p-3 bg-light rounded border-start border-3 border-success">
+                        <h6 class="fw-bold mb-1" style="font-size: 0.9rem;">{{ notif.title }}</h6>
+                        <p class="small text-muted mb-1">{{ notif.message }}</p>
+                        <span class="text-muted" style="font-size: 0.7rem;">{{ notif.created_at|date:"d M H:i" }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
