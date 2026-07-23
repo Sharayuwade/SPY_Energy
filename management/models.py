@@ -51,6 +51,17 @@ class SoftDeleteModel(models.Model):
 
 # --- Domain Models ---
 
+class Brand(SoftDeleteModel):
+    name = models.CharField(max_length=150, unique=True)
+    logo = models.ImageField(upload_to="brands/", blank=True, null=True)
+    description = models.TextField(blank=True)
+    website = models.URLField(blank=True, null=True)
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name
+
+
 class Category(SoftDeleteModel):
     name = models.CharField(max_length=100, unique=True)
     slug = models.SlugField(max_length=100, unique=True)
@@ -107,6 +118,11 @@ class Project(SoftDeleteModel):
         ("installation", "Installation"),
         ("completed", "Completed"),
     )
+    CUSTOMER_TYPE_CHOICES = (
+        ("residential", "Residential"),
+        ("commercial", "Commercial"),
+        ("agriculture", "Agriculture"),
+    )
     title = models.CharField(max_length=200)
     description = models.TextField()
     capacity_kw = models.DecimalField(max_digits=6, decimal_places=2)
@@ -114,6 +130,9 @@ class Project(SoftDeleteModel):
     location = models.CharField(max_length=255)
     image = models.ImageField(upload_to="projects/", blank=True, null=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="planning")
+    system_type = models.CharField(max_length=100, blank=True, default="", help_text="e.g. On-Grid, Off-Grid, Hybrid, Solar Pump")
+    customer_type = models.CharField(max_length=20, choices=CUSTOMER_TYPE_CHOICES, blank=True, default="residential")
+    completion_date = models.DateField(blank=True, null=True)
 
     def __str__(self):
         return self.title
@@ -124,8 +143,10 @@ class Booking(SoftDeleteModel):
         ("pending", "Pending Verification"),
         ("verified", "Verified"),
         ("assigned", "Engineer Assigned"),
+        ("site_visit", "Site Visit Scheduled"),
         ("installation", "Installation in Progress"),
         ("completed", "Completed"),
+        ("cancelled", "Cancelled"),
     )
 
     booking_id = models.CharField(max_length=20, unique=True, editable=False)

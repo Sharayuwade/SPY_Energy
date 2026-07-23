@@ -22,7 +22,9 @@ def about_view(request):
 
 def services_view(request):
     categories = Category.objects.prefetch_related("services").all()
-    return render(request, "core/services.html", {"categories": categories})
+    from management.models import Brand
+    brands = Brand.objects.filter(is_active=True).order_by("name")
+    return render(request, "core/services.html", {"categories": categories, "brands": brands})
 
 
 def subsidies_view(request):

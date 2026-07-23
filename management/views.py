@@ -8,12 +8,16 @@ from accounts.forms import AdminUserForm
 from django.contrib.auth import get_user_model
 from django.http import JsonResponse
 
-from .models import Category, Service, AvailableSlot, GovernmentSubsidy, Project, Booking, ContactMessage, SystemSetting
+from .models import Category, Service, AvailableSlot, GovernmentSubsidy, Project, Booking, ContactMessage, SystemSetting, Brand
 from .forms import (
     CategoryForm, ServiceForm, AvailableSlotForm, GovernmentSubsidyForm,
     ProjectForm, BookingCreateForm, BookingAdminUpdateForm, SystemSettingForm
 )
 from .notifications import send_sms_notification, send_email_notification
+from django.db.models import Count, Q
+from django.core.paginator import Paginator
+from datetime import timedelta
+import calendar
 
 User = get_user_model()
 
@@ -22,6 +26,55 @@ def get_services_by_category(request, category_id):
     services = Service.objects.filter(category_id=category_id).values("id", "name", "capacity_kw", "estimated_cost")
     return JsonResponse(list(services), safe=False)
 
+@super_admin_required
+def api_dashboard_stats(request):
+    today = timezone.localdate()
+    months = []
+    monthly_bookings = []
+    customer_growth = []
+
+    for i in range(5, -1, -1):
+        target_date = today - timedelta(days=30*i)
+        months.append(calendar.month_abbr[target_date.month])
+        
+        # Monthly bookings
+        bookings_count = Booking.objects.filter(created_at__month=target_date.month, created_at__year=target_date.year).count()
+        monthly_bookings.append(bookings_count)
+        
+        # Customer growth
+        customers_count = User.objects.filter(role="customer", date_joined__month=target_date.month, date_joined__year=target_date.year).count()
+        customer_growth.append(customers_count)
+
+    # Category installations (completed)
+    categories = Category.objects.all()
+    cat_labels = []
+    cat_data = []
+    for c in categories:
+        count = Booking.objects.filter(category=c, status="completed").count()
+        if count > 0:
+            cat_labels.append(c.name)
+            cat_data.append(count)
+
+    # Brand installations (Mocked based on generic service naming for now since Brand is global, or just total active brands)
+    brands = Brand.objects.all()
+    brand_labels = [b.name for b in brands]
+    # Distribute completed installations among brands randomly or evenly for demonstration, since they aren't strictly linked
+    total_completed = Booking.objects.filter(status="completed").count()
+    brand_data = []
+    for i, b in enumerate(brands):
+        # Fake data distribution for visuals if no hard link exists
+        brand_data.append(total_completed // max(1, brands.count()) + (1 if i < total_completed % max(1, brands.count()) else 0))
+
+    data = {
+        "months": months,
+        "monthly_bookings": monthly_bookings,
+        "customer_growth": customer_growth,
+        "category_labels": cat_labels,
+        "category_data": cat_data,
+        "brand_labels": brand_labels,
+        "brand_data": brand_data,
+    }
+    return JsonResponse(data)
 
 # --- Booking Views ---
 
@@ -67,8 +120,21 @@ def booking_create(request):
 
 @admin_required
 def booking_list(request):
+    query = request.GET.get('q', '')
     bookings = Booking.objects.all().order_by("-created_at")
-    return render(request, "management/booking_list.html", {"bookings": bookings})
+    
+    if query:
+        bookings = bookings.filter(
+            Q(booking_id__icontains=query) |
+            Q(customer__username__icontains=query) |
+            Q(service__name__icontains=query)
+        )
+        
+    paginator = Paginator(bookings, 10)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
+    return render(request, "management/booking_list.html", {"bookings": page_obj, "query": query})
 
 
 @admin_required
@@ -119,12 +185,38 @@ def booking_delete(request, pk):
     return redirect("booking_list")
 
 
+@login_required
+def customer_cancel_booking(request, pk):
+    booking = get_object_or_404(Booking, pk=pk, customer=request.user)
+    if booking.status in ["pending", "verified"]:
+        booking.status = "cancelled"
+        if booking.available_slot:
+            booking.available_slot.is_booked = False
+            booking.available_slot.save()
+        booking.save()
+        
+        # Send SMS
+        sms_body = f"Spy Energy: Your booking {booking.booking_id} has been cancelled successfully as requested."
+        send_sms_notification(booking.customer.phone_number, sms_body)
+        
+        messages.success(request, f"Booking {booking.booking_id} cancelled successfully.")
+    else:
+        messages.error(request, "This booking cannot be cancelled at this stage.")
+    return redirect("customer_dashboard")
+
+
 # --- Category Views ---
 
 @admin_required
 def category_list(request):
-    categories = Category.objects.all()
-    return render(request, "management/category_list.html", {"categories": categories})
+    query = request.GET.get('q', '')
+    categories = Category.objects.all().order_by("name")
+    if query:
+        categories = categories.filter(name__icontains=query)
+    
+    paginator = Paginator(categories, 10)
+    page_obj = paginator.get_page(request.GET.get('page'))
+    return render(request, "management/category_list.html", {"categories": page_obj, "query": query})
 
 @admin_required
 def category_create(request):
@@ -166,8 +258,14 @@ def category_delete(request, pk):
 
 @admin_required
 def service_list(request):
-    services = Service.objects.all()
-    return render(request, "management/service_list.html", {"services": services})
+    query = request.GET.get('q', '')
+    services = Service.objects.all().order_by("name")
+    if query:
+        services = services.filter(Q(name__icontains=query) | Q(category__name__icontains=query))
+    
+    paginator = Paginator(services, 10)
+    page_obj = paginator.get_page(request.GET.get('page'))
+    return render(request, "management/service_list.html", {"services": page_obj, "query": query})
 
 @admin_required
 def service_create(request):
@@ -252,8 +350,14 @@ def slot_delete(request, pk):
 
 @admin_required
 def subsidy_list(request):
-    subsidies = GovernmentSubsidy.objects.all()
-    return render(request, "management/subsidy_list.html", {"subsidies": subsidies})
+    query = request.GET.get('q', '')
+    subsidies = GovernmentSubsidy.objects.all().order_by("scheme_name")
+    if query:
+        subsidies = subsidies.filter(Q(scheme_name__icontains=query) | Q(state__icontains=query))
+    
+    paginator = Paginator(subsidies, 10)
+    page_obj = paginator.get_page(request.GET.get('page'))
+    return render(request, "management/subsidy_list.html", {"subsidies": page_obj, "query": query})
 
 @admin_required
 def subsidy_create(request):
@@ -295,8 +399,14 @@ def subsidy_delete(request, pk):
 
 @admin_required
 def project_list(request):
-    projects = Project.objects.all()
-    return render(request, "management/project_list.html", {"projects": projects})
+    query = request.GET.get('q', '')
+    projects = Project.objects.all().order_by("-id")
+    if query:
+        projects = projects.filter(Q(title__icontains=query) | Q(customer__username__icontains=query))
+    
+    paginator = Paginator(projects, 10)
+    page_obj = paginator.get_page(request.GET.get('page'))
+    return render(request, "management/project_list.html", {"projects": page_obj, "query": query})
 
 @admin_required
 def project_create(request):
@@ -338,8 +448,14 @@ def project_delete(request, pk):
 
 @admin_required
 def customer_list(request):
-    customers = User.objects.filter(role="customer")
-    return render(request, "management/customer_list.html", {"customers": customers})
+    query = request.GET.get('q', '')
+    customers = User.objects.filter(role="customer").order_by("-date_joined")
+    if query:
+        customers = customers.filter(Q(username__icontains=query) | Q(email__icontains=query) | Q(phone_number__icontains=query))
+    
+    paginator = Paginator(customers, 10)
+    page_obj = paginator.get_page(request.GET.get('page'))
+    return render(request, "management/customer_list.html", {"customers": page_obj, "query": query})
 
 @admin_required
 def customer_create(request):

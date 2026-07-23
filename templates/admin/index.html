@@ -1,0 +1,153 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" type="text/css" href="{% static 'admin/css/dashboard.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .super-dashboard { padding: 20px; }
+    .card-row { display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap; }
+    .stat-card { flex: 1; min-width: 200px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-left: 5px solid #28a745; }
+    .stat-card h3 { margin: 0; font-size: 28px; color: #333; }
+    .stat-card p { margin: 5px 0 0; color: #666; font-size: 14px; text-transform: uppercase; font-weight: bold; }
+    .chart-container { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 30px; }
+    .chart-box { flex: 1; min-width: 400px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .recycle-bin-btn { display: inline-block; padding: 10px 20px; background: #dc3545; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; }
+    .recycle-bin-btn:hover { background: #c82333; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="super-dashboard">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>Super Admin Dashboard Overview</h2>
+        <a href="{% url 'recycle_bin' %}" class="recycle-bin-btn">Go to Recycle Bin</a>
+    </div>
+
+    <!-- Chart Row -->
+    <div class="chart-container">
+        <div class="chart-box">
+            <h4>Monthly Bookings (Last 6 Months)</h4>
+            <canvas id="monthlyBookingsChart"></canvas>
+        </div>
+        <div class="chart-box">
+            <h4>Category-wise Installations</h4>
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+    <div class="chart-container">
+        <div class="chart-box">
+            <h4>Brand-wise Distribution</h4>
+            <canvas id="brandChart"></canvas>
+        </div>
+        <div class="chart-box">
+            <h4>Customer Growth (Last 6 Months)</h4>
+            <canvas id="customerGrowthChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Django Standard Admin Apps -->
+    <div class="app-list">
+        {% if app_list %}
+            {% for app in app_list %}
+                <div class="app-{{ app.app_label }} module" style="margin-bottom: 20px;">
+                <table style="width: 100%;">
+                <caption>
+                    <a href="{{ app.app_url }}" class="section" title="{% blocktranslate with name=app.name %}Models in the {{ name }} application{% endblocktranslate %}">{{ app.name }}</a>
+                </caption>
+                {% for model in app.models %}
+                    <tr class="model-{{ model.object_name|lower }}">
+                    {% if model.admin_url %}
+                        <th scope="row"><a href="{{ model.admin_url }}">{{ model.name }}</a></th>
+                    {% else %}
+                        <th scope="row">{{ model.name }}</th>
+                    {% endif %}
+
+                    {% if model.add_url %}
+                        <td><a href="{{ model.add_url }}" class="addlink">{% translate 'Add' %}</a></td>
+                    {% else %}
+                        <td>&nbsp;</td>
+                    {% endif %}
+
+                    {% if model.admin_url %}
+                        {% if model.view_only %}
+                        <td><a href="{{ model.admin_url }}" class="viewlink">{% translate 'View' %}</a></td>
+                        {% else %}
+                        <td><a href="{{ model.admin_url }}" class="changelink">{% translate 'Change' %}</a></td>
+                        {% endif %}
+                    {% else %}
+                        <td>&nbsp;</td>
+                    {% endif %}
+                    </tr>
+                {% endfor %}
+                </table>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>{% translate 'You don’t have permission to view or edit anything.' %}</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        fetch("{% url 'api_dashboard_stats' %}")
+            .then(response => response.json())
+            .then(data => {
+                // Monthly Bookings
+                new Chart(document.getElementById('monthlyBookingsChart'), {
+                    type: 'line',
+                    data: {
+                        labels: data.months,
+                        datasets: [{
+                            label: 'Bookings',
+                            data: data.monthly_bookings,
+                            borderColor: '#28a745',
+                            tension: 0.1,
+                            fill: false
+                        }]
+                    }
+                });
+
+                // Category-wise Installations
+                new Chart(document.getElementById('categoryChart'), {
+                    type: 'pie',
+                    data: {
+                        labels: data.category_labels,
+                        datasets: [{
+                            data: data.category_data,
+                            backgroundColor: ['#007bff', '#28a745', '#dc3545', '#ffc107', '#17a2b8']
+                        }]
+                    }
+                });
+
+                // Brand-wise Installations (Mocked for now since Brand isn't linked to Booking)
+                new Chart(document.getElementById('brandChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: data.brand_labels,
+                        datasets: [{
+                            label: 'Distribution',
+                            data: data.brand_data,
+                            backgroundColor: '#17a2b8'
+                        }]
+                    }
+                });
+
+                // Customer Growth
+                new Chart(document.getElementById('customerGrowthChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: data.months,
+                        datasets: [{
+                            label: 'New Customers',
+                            data: data.customer_growth,
+                            backgroundColor: '#ffc107'
+                        }]
+                    }
+                });
+            });
+    });
+</script>
+{% endblock %}

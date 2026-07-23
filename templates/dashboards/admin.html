@@ -72,6 +72,50 @@
             </div>
         </div>
     </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{{ total_customers_count }}</h3>
+                <p>Total Customers</p>
+            </div>
+            <div class="stat-icon bg-info-subtle text-info">
+                <i class="fa-solid fa-users"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{{ services_count }}</h3>
+                <p>Total Services</p>
+            </div>
+            <div class="stat-icon bg-primary-subtle text-primary">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{{ brands_count }}</h3>
+                <p>Total Brands</p>
+            </div>
+            <div class="stat-icon bg-success-subtle text-success">
+                <i class="fa-solid fa-industry"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>{{ subsidies_count }}</h3>
+                <p>Govt Subsidies</p>
+            </div>
+            <div class="stat-icon bg-warning-subtle text-warning">
+                <i class="fa-solid fa-hand-holding-dollar"></i>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Recent Bookings Table -->
@@ -119,6 +163,43 @@
                 {% empty %}
                     <tr>
                         <td colspan="7" class="text-center py-4 text-muted">No bookings registered yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Customers Table -->
+<div class="card p-4 rounded-4 border-0 shadow-sm bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-users-line text-success me-2"></i> Recent Customers</h5>
+        <a href="{% url 'customer_list' %}" class="btn btn-sm btn-outline-success">View All Customers</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Location</th>
+                    <th>Joined At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in recent_customers %}
+                    <tr>
+                        <td class="fw-bold text-dark">{{ customer.username }}</td>
+                        <td>{{ customer.email }}</td>
+                        <td>{{ customer.phone_number|default:"-" }}</td>
+                        <td>{{ customer.city|default:"-" }}, {{ customer.state|default:"-" }}</td>
+                        <td class="small text-muted">{{ customer.date_joined|date:"M d, Y" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">No customers registered yet.</td>
                     </tr>
                 {% endfor %}
             </tbody>

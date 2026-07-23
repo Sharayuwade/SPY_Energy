@@ -54,7 +54,7 @@ class GovernmentSubsidyForm(forms.ModelForm):
 class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
-        fields = ["title", "description", "capacity_kw", "customer", "location", "image", "status"]
+        fields = ["title", "description", "capacity_kw", "customer", "location", "image", "status", "system_type", "customer_type", "completion_date"]
         widgets = {
             "title": forms.TextInput(attrs={"class": "form-control"}),
             "description": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
@@ -63,6 +63,9 @@ class ProjectForm(forms.ModelForm):
             "location": forms.TextInput(attrs={"class": "form-control"}),
             "image": forms.ClearableFileInput(attrs={"class": "form-control"}),
             "status": forms.Select(attrs={"class": "form-select"}),
+            "system_type": forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g. On-Grid, Off-Grid, Hybrid, Solar Pump"}),
+            "customer_type": forms.Select(attrs={"class": "form-select"}),
+            "completion_date": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
         }
 
 

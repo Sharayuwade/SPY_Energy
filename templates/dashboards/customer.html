@@ -6,7 +6,20 @@
 {% block dashboard_content %}
 <div class="row g-4">
     <!-- Stat row -->
-    <div class="col-lg-4 col-md-6">
+    <div class="col-lg-3 col-md-6">
+        <div class="card-stat">
+            <div class="stat-details">
+                <h3>My Profile</h3>
+                <p>{{ request.user.username }}</p>
+                <p class="small text-muted mb-0">{{ request.user.email }}</p>
+            </div>
+            <div class="stat-icon bg-primary-subtle text-primary">
+                <i class="fa-solid fa-user"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
         <div class="card-stat">
             <div class="stat-details">
                 <h3>{% if current_booking %}{{ current_booking.booking_id }}{% else %}N/A{% endif %}</h3>
@@ -18,7 +31,7 @@
         </div>
     </div>
     
-    <div class="col-lg-4 col-md-6">
+    <div class="col-lg-3 col-md-6">
         <div class="card-stat">
             <div class="stat-details">
                 <h3>{% if current_booking %}{{ current_booking.get_status_display }}{% else %}No active booking{% endif %}</h3>
@@ -30,7 +43,7 @@
         </div>
     </div>
 
-    <div class="col-lg-4 col-md-6">
+    <div class="col-lg-3 col-md-6">
         <div class="card-stat">
             <div class="stat-details">
                 <h3>Rs. {{ estimated_savings|floatformat:0 }}</h3>
@@ -50,42 +63,50 @@
     
     <div class="row text-center position-relative g-2">
         <!-- Progress bar line -->
-        <div class="position-absolute d-none d-md-block bg-success" style="height: 4px; top: 22px; left: 10%; right: 10%; z-index: 1; 
-             width: 80%; background: linear-gradient(to right, 
-             #16a34a {% if current_booking.status == 'pending' %}0%{% elif current_booking.status == 'verified' %}25%{% elif current_booking.status == 'assigned' %}50%{% elif current_booking.status == 'installation' %}75%{% else %}100%{% endif %}, 
+        <div class="position-absolute d-none d-md-block bg-success" style="height: 4px; top: 22px; left: 8.33%; right: 8.33%; z-index: 1; 
+             width: 83.33%; background: linear-gradient(to right, 
+             #16a34a {% if current_booking.status == 'pending' %}0%{% elif current_booking.status == 'verified' %}20%{% elif current_booking.status == 'assigned' %}40%{% elif current_booking.status == 'site_visit' %}60%{% elif current_booking.status == 'installation' %}80%{% else %}100%{% endif %}, 
              #e2e8f0 0%);">
         </div>
         
-        <div class="col-12 col-md-2 offset-md-1 position-relative" style="z-index: 2;">
-            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center border border-3 {% if current_booking.status == 'pending' or current_booking.status == 'verified' or current_booking.status == 'assigned' or current_booking.status == 'installation' or current_booking.status == 'completed' %}border-success bg-success text-white{% else %}border-secondary bg-white text-muted{% endif %}" style="width: 48px; height: 48px;">
+        <div class="col-12 col-md-2 position-relative" style="z-index: 2;">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center border border-3 {% if current_booking.status in 'pending,verified,assigned,site_visit,installation,completed' %}border-success bg-success text-white{% else %}border-secondary bg-white text-muted{% endif %}" style="width: 48px; height: 48px;">
                 <i class="fa-solid fa-file-signature"></i>
             </div>
             <div class="fw-bold small mt-2">Requested</div>
-            <div class="text-muted small" style="font-size: 0.7rem;">Waiting review</div>
+            <div class="text-muted small" style="font-size: 0.7rem;">Pending</div>
         </div>
         
         <div class="col-12 col-md-2 position-relative" style="z-index: 2;">
-            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center border border-3 {% if current_booking.status == 'verified' or current_booking.status == 'assigned' or current_booking.status == 'installation' or current_booking.status == 'completed' %}border-success bg-success text-white{% else %}border-secondary bg-white text-muted{% endif %}" style="width: 48px; height: 48px;">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center border border-3 {% if current_booking.status in 'verified,assigned,site_visit,installation,completed' %}border-success bg-success text-white{% else %}border-secondary bg-white text-muted{% endif %}" style="width: 48px; height: 48px;">
                 <i class="fa-solid fa-list-check"></i>
             </div>
             <div class="fw-bold small mt-2">Verified</div>
-            <div class="text-muted small" style="font-size: 0.7rem;">Details confirmed</div>
+            <div class="text-muted small" style="font-size: 0.7rem;">Confirmed</div>
         </div>
 
         <div class="col-12 col-md-2 position-relative" style="z-index: 2;">
-            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center border border-3 {% if current_booking.status == 'assigned' or current_booking.status == 'installation' or current_booking.status == 'completed' %}border-success bg-success text-white{% else %}border-secondary bg-white text-muted{% endif %}" style="width: 48px; height: 48px;">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center border border-3 {% if current_booking.status in 'assigned,site_visit,installation,completed' %}border-success bg-success text-white{% else %}border-secondary bg-white text-muted{% endif %}" style="width: 48px; height: 48px;">
                 <i class="fa-solid fa-user-tie"></i>
             </div>
-            <div class="fw-bold small mt-2">Engineer Assigned</div>
-            <div class="text-muted small" style="font-size: 0.7rem;">Site survey ready</div>
+            <div class="fw-bold small mt-2">Assigned</div>
+            <div class="text-muted small" style="font-size: 0.7rem;">Engineer</div>
         </div>
 
         <div class="col-12 col-md-2 position-relative" style="z-index: 2;">
-            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center border border-3 {% if current_booking.status == 'installation' or current_booking.status == 'completed' %}border-success bg-success text-white{% else %}border-secondary bg-white text-muted{% endif %}" style="width: 48px; height: 48px;">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center border border-3 {% if current_booking.status in 'site_visit,installation,completed' %}border-success bg-success text-white{% else %}border-secondary bg-white text-muted{% endif %}" style="width: 48px; height: 48px;">
+                <i class="fa-solid fa-map-location-dot"></i>
+            </div>
+            <div class="fw-bold small mt-2">Site Visit</div>
+            <div class="text-muted small" style="font-size: 0.7rem;">Scheduled</div>
+        </div>
+
+        <div class="col-12 col-md-2 position-relative" style="z-index: 2;">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center border border-3 {% if current_booking.status in 'installation,completed' %}border-success bg-success text-white{% else %}border-secondary bg-white text-muted{% endif %}" style="width: 48px; height: 48px;">
                 <i class="fa-solid fa-screwdriver-wrench"></i>
             </div>
             <div class="fw-bold small mt-2">Installation</div>
-            <div class="text-muted small" style="font-size: 0.7rem;">In progress</div>
+            <div class="text-muted small" style="font-size: 0.7rem;">Started</div>
         </div>
 
         <div class="col-12 col-md-2 position-relative" style="z-index: 2;">
@@ -93,7 +114,7 @@
                 <i class="fa-solid fa-circle-check"></i>
             </div>
             <div class="fw-bold small mt-2">Completed</div>
-            <div class="text-muted small" style="font-size: 0.7rem;">System online</div>
+            <div class="text-muted small" style="font-size: 0.7rem;">Done</div>
         </div>
     </div>
 
@@ -129,7 +150,7 @@
                             <th>Service</th>
                             <th>Visit Date</th>
                             <th>Status</th>
-                            <th>Created</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -139,11 +160,22 @@
                                 <td>{{ booking.service.name }}</td>
                                 <td class="small">{{ booking.available_slot.date }} ({{ booking.available_slot.time_slot }})</td>
                                 <td>
-                                    <span class="badge {% if booking.status == 'completed' %}bg-success{% elif booking.status == 'pending' %}bg-warning text-dark{% else %}bg-info{% endif %}">
+                                    <span class="badge {% if booking.status == 'completed' %}bg-success{% elif booking.status == 'cancelled' %}bg-danger{% elif booking.status == 'pending' %}bg-warning text-dark{% else %}bg-info{% endif %}">
                                         {{ booking.get_status_display }}
                                     </span>
                                 </td>
-                                <td class="small text-muted">{{ booking.created_at|date:"d M Y" }}</td>
+                                <td>
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        <button class="btn btn-sm btn-outline-secondary" onclick="alert('Invoice generation is currently unavailable.')" title="View Invoice">
+                                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                                        </button>
+                                        {% if booking.status == 'pending' or booking.status == 'verified' %}
+                                            <a href="{% url 'customer_cancel_booking' booking.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to cancel this booking? This action cannot be undone.')" title="Cancel Booking">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
                             </tr>
                         {% empty %}
                             <tr>

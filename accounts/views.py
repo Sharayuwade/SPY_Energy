@@ -99,7 +99,7 @@ def dashboard_view(request):
 # Customer Dashboard
 @customer_required
 def customer_dashboard(request):
-    from management.models import Booking, GovernmentSubsidy
+    from management.models import Booking, GovernmentSubsidy, Brand
     
     # Get user's bookings
     bookings = Booking.objects.filter(customer=request.user).order_by("-created_at")
@@ -123,18 +123,22 @@ def customer_dashboard(request):
             "created_at": current_booking.created_at
         })
 
+    # Trusted Brands
+    brands = Brand.objects.filter(is_active=True).order_by("name")
+
     context = {
         "bookings": bookings,
         "current_booking": current_booking,
         "estimated_savings": estimated_savings,
         "notifications": notifications,
+        "brands": brands,
     }
     return render(request, "dashboards/customer.html", context)
 
 # Admin Dashboard
 @admin_required
 def admin_dashboard(request):
-    from management.models import Booking, Project, ContactMessage
+    from management.models import Booking, Project, ContactMessage, Service, GovernmentSubsidy, Brand
     
     today = timezone.localdate()
     bookings_today = Booking.objects.filter(created_at__date=today)
@@ -143,58 +147,62 @@ def admin_dashboard(request):
     new_customers = User.objects.filter(role="customer", date_joined__date=today)
     projects = Project.objects.all()
     messages_count = ContactMessage.objects.count()
+    services_count = Service.objects.count()
+    subsidies_count = GovernmentSubsidy.objects.count()
+    brands_count = Brand.objects.count()
+    total_customers = User.objects.filter(role="customer").count()
 
     context = {
         "bookings_today_count": bookings_today.count(),
         "pending_bookings_count": pending_bookings.count(),
         "completed_bookings_count": completed_bookings.count(),
         "new_customers_count": new_customers.count(),
+        "total_customers_count": total_customers,
         "projects_count": projects.count(),
         "messages_count": messages_count,
+        "services_count": services_count,
+        "subsidies_count": subsidies_count,
+        "brands_count": brands_count,
         "recent_bookings": Booking.objects.all().order_by("-created_at")[:5],
+        "recent_customers": User.objects.filter(role="customer").order_by("-date_joined")[:5],
     }
     return render(request, "dashboards/admin.html", context)
 
 # Super Admin Dashboard
 @super_admin_required
 def super_admin_dashboard(request):
-    from management.models import Booking, Project, GovernmentSubsidy, ContactMessage
-    
+    from management.models import Booking, Project, ContactMessage, Service, GovernmentSubsidy, Brand
+    from django.db.models import Sum
+
     total_customers = User.objects.filter(role="customer").count()
     total_bookings = Booking.objects.count()
     pending_bookings = Booking.objects.filter(status="pending").count()
-    completed_installations = Booking.objects.filter(status="completed").count()
-    projects_count = Project.objects.count()
-    subsidies_count = GovernmentSubsidy.objects.count()
-    messages_count = ContactMessage.objects.count()
+    completed_bookings = Booking.objects.filter(status="completed")
 
-    # Calculate Revenue (Sum of all service costs for completed bookings)
+    # Estimate revenue from completed bookings
     revenue = 0
-    completed = Booking.objects.filter(status="completed")
-    for b in completed:
-        if b.service and b.service.estimated_cost:
-            revenue += b.service.estimated_cost
+    for b in completed_bookings:
+        if b.service:
+            revenue += float(b.service.estimated_cost)
 
-    # Chart data: Bookings status distribution
+    # Status counts for bar chart
     status_counts = {
         "pending": Booking.objects.filter(status="pending").count(),
         "verified": Booking.objects.filter(status="verified").count(),
         "assigned": Booking.objects.filter(status="assigned").count(),
         "installation": Booking.objects.filter(status="installation").count(),
-        "completed": Booking.objects.filter(status="completed").count(),
+        "completed": completed_bookings.count(),
     }
+
+    recent_bookings = Booking.objects.all().order_by("-created_at")[:5]
 
     context = {
         "total_customers": total_customers,
         "total_bookings": total_bookings,
         "pending_bookings": pending_bookings,
-        "completed_installations": completed_installations,
-        "projects_count": projects_count,
-        "subsidies_count": subsidies_count,
-        "messages_count": messages_count,
         "revenue": revenue,
         "status_counts": status_counts,
-        "recent_bookings": Booking.objects.all().order_by("-created_at")[:5],
+        "recent_bookings": recent_bookings,
     }
     return render(request, "dashboards/super_admin.html", context)
 

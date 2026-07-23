@@ -7,6 +7,7 @@ urlpatterns = [
     path("bookings/create/", views.booking_create, name="booking_create"),
     path("bookings/update/<int:pk>/", views.booking_update, name="booking_update"),
     path("bookings/delete/<int:pk>/", views.booking_delete, name="booking_delete"),
+    path("bookings/cancel/<int:pk>/", views.customer_cancel_booking, name="customer_cancel_booking"),
 
     # Categories
     path("categories/", views.category_list, name="category_list"),
@@ -58,4 +59,5 @@ urlpatterns = [
 
     # AJAX API
     path("api/services-by-category/<int:category_id>/", views.get_services_by_category, name="api_services_by_category"),
+    path("api/dashboard-stats/", views.api_dashboard_stats, name="api_dashboard_stats"),
 ]

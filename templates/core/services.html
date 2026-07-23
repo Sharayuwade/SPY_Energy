@@ -66,4 +66,37 @@
         {% endfor %}
     </div>
 </section>
+
+<!-- Supported Brands Section -->
+<section class="py-5 bg-light">
+    <div class="container text-center">
+        <h3 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-industry text-success"></i> Our Supported Brands</h3>
+        <p class="text-muted mb-5 max-width-600 mx-auto">We partner with top-tier solar manufacturers to provide you with the most reliable and efficient energy solutions.</p>
+        <div class="row g-4 justify-content-center">
+            {% for brand in brands %}
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 bg-white d-flex align-items-center justify-content-center p-3 text-center transition-all hover-lift">
+                        {% if brand.logo %}
+                            <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" class="img-fluid" style="max-height: 80px; object-fit: contain;">
+                        {% else %}
+                            <h5 class="fw-bold text-success mb-0">{{ brand.name }}</h5>
+                        {% endif %}
+                        <div class="mt-2 text-muted small" style="font-size: 0.75rem;">
+                            {{ brand.description|truncatewords:5 }}
+                        </div>
+                        {% if brand.website %}
+                            <a href="{{ brand.website }}" target="_blank" class="stretched-link" title="Visit {{ brand.name }}"></a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted">Brands will be updated soon.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+<style>
+    .hover-lift:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; }
+    .transition-all { transition: all 0.3s ease; }
+</style>
 {% endblock %}

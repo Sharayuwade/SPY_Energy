@@ -6,12 +6,32 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'spy_energy.settings')
 django.setup()
 
 from django.contrib.auth import get_user_model
-from management.models import Category, Service, AvailableSlot, GovernmentSubsidy, SystemSetting
+from management.models import Category, Service, AvailableSlot, GovernmentSubsidy, SystemSetting, Brand
 
 User = get_user_model()
 
 def seed():
     print("Seeding database...")
+
+    # 1. Create Default Settings
+    SystemSetting.get_settings()
+    print("Initialized SystemSettings.")
+
+    # 1.5 Create Brands
+    brands = [
+        {"name": "Tata Power Solar", "description": "India's leading solar energy company.", "website": "https://www.tatapowersolar.com/"},
+        {"name": "Adani Solar", "description": "Top solar panel manufacturer in India.", "website": "https://www.adanisolar.com/"},
+        {"name": "Waaree Energies", "description": "Largest solar panel manufacturer in India.", "website": "https://www.waaree.com/"},
+        {"name": "Vikram Solar", "description": "Tier 1 solar module manufacturer.", "website": "https://www.vikramsolar.com/"},
+        {"name": "Loom Solar", "description": "Premium solar brand offering latest technology.", "website": "https://www.loomsolar.com/"}
+    ]
+    for b in brands:
+        obj, created = Brand.objects.get_or_create(
+            name=b["name"],
+            defaults={"description": b["description"], "website": b["website"]}
+        )
+        if created:
+            print(f"Created Brand: {obj.name}")
 
     # 1. Create Default Settings
     SystemSetting.get_settings()
@@ -25,8 +45,8 @@ def seed():
             password="adminpassword",
             role="super_admin",
             phone_number="+919876543210",
-            city="Noida",
-            state="Uttar Pradesh"
+            city="Amravati",
+            state="Maharashtra"
         )
         print("Created Super Admin user: admin / adminpassword")
 
